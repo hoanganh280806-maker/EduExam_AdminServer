@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduExam Visual 2025 — Cổng Quản Trị Server (Super Admin)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.22s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Màn hình Đăng nhập Admin Server -->
+    <div id="server-login-screen" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-7 fade-in">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-11 h-11 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-sm">
+                    <i data-lucide="server" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Đăng nhập Admin Server</h2>
+                    <p class="text-xs text-slate-500">EduExam Visual 2025 • Trung tâm điều hành & cấp quyền Admin</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleServerLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tài khoản Server</label>
+                    <input type="text" id="server-user-input" required placeholder="Nhập tài khoản Server..." class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-slate-900 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mật khẩu Server</label>
+                    <input type="password" id="server-pass-input" required placeholder="Nhập mật khẩu..." class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-slate-900 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none">
+                </div>
+                <p id="server-login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition">
+                    Truy cập Bảng Điều Khiển Server
+                </button>
+            </form>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+                <span>Mặc định: <strong class="text-slate-700">superadmin</strong> / <strong class="text-slate-700">server123</strong></span>
+                <button type="button" onclick="fillDemoServerCreds()" class="text-indigo-600 font-semibold hover:underline">Điền nhanh</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giao diện chính Server (Ẩn hoàn toàn cho tới khi đăng nhập) -->
+    <div id="server-app-shell" class="hidden flex-1 flex flex-col">
+        <!-- Header Server -->
+        <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-amber-500 text-slate-950 rounded-xl flex items-center justify-center shadow-sm">
+                        <i data-lucide="server" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-white text-lg leading-tight">EduExam Visual 2025</h1>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase">Admin Server</span>
+                        </div>
+                        <p class="text-xs text-slate-400 hidden sm:block">Cấp tài khoản Admin • Giám sát trạng thái Realtime • Kiểm soát truy cập</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Realtime Monitor</span>
+                    </div>
+                    <a href="admin.html" target="_blank" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Trang Admin</span>
+                    </a>
+                    <a href="student.html" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Trang Học Sinh</span>
+                    </a>
+                    <button onclick="handleServerLogout()" class="text-xs bg-rose-600 hover:bg-rose-500 text-white font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Đăng xuất</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+        <!-- Modal Xác nhận -->
+        <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 fade-in">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Xác nhận</h3>
+                        <p id="modal-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Hủy</button>
+                    <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- Thống kê Realtime -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                    <div class="text-xs font-bold uppercase text-slate-400">Tổng tài khoản Admin</div>
+                    <div id="stat-total-admins" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                    <div class="text-xs font-bold uppercase text-emerald-600">Đang Online (Realtime)</div>
+                    <div id="stat-online-admins" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                    <div class="text-xs font-bold uppercase text-amber-600">Đang kích hoạt</div>
+                    <div id="stat-active-admins" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                    <div class="text-xs font-bold uppercase text-rose-600">Đang bị vô hiệu hóa</div>
+                    <div id="stat-disabled-admins" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Form Cấp tài khoản Admin mới -->
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900">Cấp tài khoản Admin</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Tạo tài khoản cho Giáo viên / Admin kèm ID Private độc lập và mã PIN khôi phục mật khẩu.</p>
+
+                    <form onsubmit="handleServerCreateAdmin(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tên hiển thị Admin</label>
+                            <input type="text" id="srv-admin-display" required placeholder="VD: Cô Lan - GV Lý" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tài khoản đăng nhập</label>
+                            <input type="text" id="srv-admin-user" required placeholder="VD: gv_ly_01" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mật khẩu khởi tạo</label>
+                            <input type="text" id="srv-admin-pass" required minlength="4" placeholder="Nhập mật khẩu..." class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm font-mono">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-[11px] font-bold uppercase text-indigo-700">ID Private</label>
+                                    <button type="button" onclick="generateRandomPrivateId()" class="text-[11px] text-indigo-600 font-semibold hover:underline">Tạo mã</button>
+                                </div>
+                                <input type="text" id="srv-admin-pid" required placeholder="ADM-XXX" class="w-full bg-indigo-50/60 focus:bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-mono font-bold uppercase text-indigo-950">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Mã PIN khôi phục</label>
+                                <input type="text" id="srv-admin-pin" required value="9999" maxlength="8" placeholder="VD: 9999" class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+                            + Cấp tài khoản Admin
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bảng theo dõi trạng thái tài khoản Admin theo thời gian thực -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Danh sách & Trạng thái Admin (Thời gian thực)</h2>
+                            <p id="server-last-sync-label" class="text-xs text-slate-500 mt-0.5">Tự động đồng bộ trạng thái hoạt động mỗi 2 giây...</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="srv-search-input" oninput="renderAdminAccountsTable()" placeholder="Tìm tên, TK, ID Private..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
+                            <button onclick="refreshServerDashboard()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Làm mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="server-admins-table-wrap" class="mt-4 overflow-x-auto"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SERVER_SESSION_KEY = 'eduexam_server_auth_v1';
+        const ADMIN_ACCOUNTS_STORE_KEY = 'eduexam_admin_accounts_v1';
+        const ADMIN_HEARTBEAT_STORE_KEY = 'eduexam_admin_heartbeats_v1';
+        const ISSUED_STUDENTS_STORE_KEY = 'eduexam_issued_students_v1';
+        const DELETED_DEFAULT_ADMINS_KEY = 'eduexam_deleted_default_admins_v1';
+
+        const SERVER_CREDS = { user: 'superadmin', pass: 'server123' };
+
+        const DEFAULT_ADMIN_ACCOUNTS = [];
+
+        const IDB_NAME = 'EduExamVisualDB_2025';
+        const IDB_VERSION = 1;
+        let cachedAllExams = [];
+        let realtimeTimer = null;
+
+        function openExamDatabase() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('exams')) db.createObjectStore('exams', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('submissions')) db.createObjectStore('submissions', { keyPath: 'id' });
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function loadAllExamsCountMap() {
+            try {
+                const db = await openExamDatabase();
+                return new Promise((resolve) => {
+                    const tx = db.transaction('exams', 'readonly');
+                    const req = tx.objectStore('exams').getAll();
+                    req.onsuccess = () => {
+                        cachedAllExams = req.result || [];
+                        resolve(cachedAllExams);
+                    };
+                    req.onerror = () => resolve([]);
+                });
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function getDeletedDefaultUsers() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(DELETED_DEFAULT_ADMINS_KEY) || '[]');
+                return Array.isArray(arr) ? arr.map(x => String(x).toLowerCase()) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function getAllAdminAccounts() {
+            let custom = [];
+            try {
+                custom = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_STORE_KEY) || '[]');
+                if (!Array.isArray(custom)) custom = [];
+            } catch (_) { custom = []; }
+
+            const map = new Map();
+            custom.forEach(a => {
+                if (a && a.user && a.privateId) {
+                    map.set(String(a.user).toLowerCase(), {
+                        recoveryPin: '1234',
+                        disabled: false,
+                        ...a
+                    });
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function persistAdminAccount(acc) {
+            let custom = [];
+            try {
+                custom = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_STORE_KEY) || '[]');
+                if (!Array.isArray(custom)) custom = [];
+            } catch (_) { custom = []; }
+
+            const idx = custom.findIndex(x => String(x.user).toLowerCase() === String(acc.user).toLowerCase());
+            if (idx >= 0) custom[idx] = acc;
+            else custom.push(acc);
+
+            localStorage.setItem(ADMIN_ACCOUNTS_STORE_KEY, JSON.stringify(custom));
+            localStorage.setItem('eduexam_sync_ping', String(Date.now()));
+        }
+
+        function getHeartbeatsMap() {
+            try {
+                return JSON.parse(localStorage.getItem(ADMIN_HEARTBEAT_STORE_KEY) || '{}') || {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function getIssuedStudentsList() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(ISSUED_STUDENTS_STORE_KEY) || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function fillDemoServerCreds() {
+            document.getElementById('server-user-input').value = SERVER_CREDS.user;
+            document.getElementById('server-pass-input').value = SERVER_CREDS.pass;
+            document.getElementById('server-login-error').classList.add('hidden');
+        }
+
+        function handleServerLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('server-user-input').value.trim();
+            const p = document.getElementById('server-pass-input').value;
+            const errEl = document.getElementById('server-login-error');
+
+            if (u.toLowerCase() !== SERVER_CREDS.user || p !== SERVER_CREDS.pass) {
+                errEl.textContent = 'Sai tài khoản hoặc mật khẩu Admin Server!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            localStorage.setItem(SERVER_SESSION_KEY, JSON.stringify({ user: u, loggedInAt: Date.now() }));
+            showServerApp();
+            showToast('Đăng nhập Admin Server thành công!', 'success');
+        }
+
+        function handleServerLogout() {
+            localStorage.removeItem(SERVER_SESSION_KEY);
+            clearInterval(realtimeTimer);
+            document.getElementById('server-app-shell').classList.add('hidden');
+            document.getElementById('server-login-screen').classList.remove('hidden');
+            document.getElementById('server-pass-input').value = '';
+        }
+
+        function showServerApp() {
+            document.getElementById('server-login-screen').classList.add('hidden');
+            document.getElementById('server-app-shell').classList.remove('hidden');
+            generateRandomPrivateId();
+            refreshServerDashboard();
+            clearInterval(realtimeTimer);
+            realtimeTimer = setInterval(refreshServerDashboard, 2000);
+        }
+
+        function checkServerAuthOnLoad() {
+            try {
+                const raw = localStorage.getItem(SERVER_SESSION_KEY);
+                if (raw && JSON.parse(raw)?.user) {
+                    showServerApp();
+                    return;
+                }
+            } catch (_) {}
+            document.getElementById('server-login-screen').classList.remove('hidden');
+            document.getElementById('server-app-shell').classList.add('hidden');
+        }
+
+        function generateRandomPrivateId() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('srv-admin-pid').value = `ADM-${code}`;
+        }
+
+        function handleServerCreateAdmin(e) {
+            e.preventDefault();
+            const displayName = document.getElementById('srv-admin-display').value.trim();
+            const user = document.getElementById('srv-admin-user').value.trim();
+            const pass = document.getElementById('srv-admin-pass').value;
+            const privateId = document.getElementById('srv-admin-pid').value.trim().toUpperCase();
+            const recoveryPin = document.getElementById('srv-admin-pin').value.trim() || '1234';
+
+            const all = getAllAdminAccounts();
+            if (all.some(a => a.user.toLowerCase() === user.toLowerCase())) {
+                showToast('Tài khoản Admin này đã tồn tại!', 'error');
+                return;
+            }
+            if (all.some(a => String(a.privateId).toUpperCase() === privateId)) {
+                showToast('ID Private này đã trùng với Admin khác!', 'error');
+                return;
+            }
+
+            persistAdminAccount({
+                user,
+                pass,
+                displayName,
+                privateId,
+                recoveryPin,
+                disabled: false,
+                createdAt: new Date().toLocaleString('vi-VN')
+            });
+
+            document.getElementById('srv-admin-display').value = '';
+            document.getElementById('srv-admin-user').value = '';
+            document.getElementById('srv-admin-pass').value = '';
+            generateRandomPrivateId();
+            refreshServerDashboard();
+            showToast(`Đã cấp tài khoản Admin "${user}" (ID: ${privateId})!`, 'success');
+        }
+
+        function toggleAdminDisabled(username) {
+            const all = getAllAdminAccounts();
+            const target = all.find(a => a.user.toLowerCase() === username.toLowerCase());
+            if (!target) return;
+
+            target.disabled = !target.disabled;
+            persistAdminAccount(target);
+            refreshServerDashboard();
+            showToast(
+                target.disabled
+                    ? `Đã vô hiệu hóa tài khoản "${target.user}". Admin này sẽ bị chặn truy cập ngay!`
+                    : `Đã kích hoạt lại tài khoản "${target.user}".`,
+                target.disabled ? 'warning' : 'success'
+            );
+        }
+
+        function deleteAdminAccount(username) {
+            showCustomConfirm(
+                'Xóa tài khoản Admin',
+                `Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản Admin "${username}"? Tài khoản này sẽ không thể đăng nhập được nữa.`,
+                () => {
+                    const lower = username.toLowerCase();
+                    let custom = [];
+                    try {
+                        custom = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_STORE_KEY) || '[]');
+                        if (!Array.isArray(custom)) custom = [];
+                    } catch (_) { custom = []; }
+                    custom = custom.filter(x => String(x.user).toLowerCase() !== lower);
+                    localStorage.setItem(ADMIN_ACCOUNTS_STORE_KEY, JSON.stringify(custom));
+
+                    const hb = getHeartbeatsMap();
+                    delete hb[lower];
+                    localStorage.setItem(ADMIN_HEARTBEAT_STORE_KEY, JSON.stringify(hb));
+
+                    localStorage.setItem('eduexam_sync_ping', String(Date.now()));
+                    refreshServerDashboard();
+                    showToast(`Đã xóa tài khoản Admin "${username}".`, 'info');
+                }
+            );
+        }
+
+        async function refreshServerDashboard() {
+            await loadAllExamsCountMap();
+            renderAdminAccountsTable();
+            const label = document.getElementById('server-last-sync-label');
+            if (label) {
+                label.textContent = `Cập nhật thời gian thực lúc: ${new Date().toLocaleTimeString('vi-VN')} (Tự động đồng bộ mỗi 2 giây)`;
+            }
+        }
+
+        function renderAdminAccountsTable() {
+            const all = getAllAdminAccounts();
+            const hbMap = getHeartbeatsMap();
+            const students = getIssuedStudentsList();
+            const now = Date.now();
+            const q = (document.getElementById('srv-search-input')?.value || '').trim().toLowerCase();
+
+            let onlineCount = 0;
+            let activeCount = 0;
+            let disabledCount = 0;
+
+            all.forEach(acc => {
+                const hb = hbMap[acc.user.toLowerCase()];
+                const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 10000);
+                if (isOnline) onlineCount++;
+                if (acc.disabled) disabledCount++;
+                else activeCount++;
+            });
+
+            document.getElementById('stat-total-admins').textContent = all.length;
+            document.getElementById('stat-online-admins').textContent = onlineCount;
+            document.getElementById('stat-active-admins').textContent = activeCount;
+            document.getElementById('stat-disabled-admins').textContent = disabledCount;
+
+            const filtered = all.filter(acc => {
+                if (!q) return true;
+                return (
+                    acc.user.toLowerCase().includes(q) ||
+                    (acc.displayName || '').toLowerCase().includes(q) ||
+                    (acc.privateId || '').toLowerCase().includes(q)
+                );
+            });
+
+            const wrap = document.getElementById('server-admins-table-wrap');
+            if (filtered.length === 0) {
+                wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">Chưa có tài khoản Admin nào được cấp từ Admin Server.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = `
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                            <th class="py-3 px-3">Admin / Tài khoản</th>
+                            <th class="py-3 px-3">ID Private & PIN</th>
+                            <th class="py-3 px-3">Trạng thái Realtime</th>
+                            <th class="py-3 px-3">Tài nguyên</th>
+                            <th class="py-3 px-3">Quyền truy cập</th>
+                            <th class="py-3 px-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${filtered.map(acc => {
+                            const hb = hbMap[acc.user.toLowerCase()];
+                            const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 10000);
+                            const lastSeenStr = hb?.lastSeen ? new Date(hb.lastSeen).toLocaleTimeString('vi-VN') : 'Chưa hoạt động';
+                            const pidUpper = String(acc.privateId || '').toUpperCase();
+                            const examCount = cachedAllExams.filter(e => String(e.adminPrivateId || '').toUpperCase() === pidUpper).length;
+                            const stuCount = students.filter(s => String(s.adminPrivateId || '').toUpperCase() === pidUpper).length;
+
+                            return `
+                                <tr class="hover:bg-slate-50/80 transition">
+                                    <td class="py-3 px-3">
+                                        <div class="font-bold text-slate-900 text-sm">${escapeHtml(acc.displayName)}</div>
+                                        <div class="font-mono text-slate-600">TK: <strong>${escapeHtml(acc.user)}</strong> • MK: <span class="text-slate-500">${escapeHtml(acc.pass)}</span></div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono font-bold">${escapeHtml(pidUpper)}</span>
+                                        <div class="text-[11px] text-slate-500 mt-1 font-mono">PIN khôi phục: <strong>${escapeHtml(acc.recoveryPin || '1234')}</strong></div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        ${isOnline
+                                            ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                                                   <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Đang Online
+                                               </div>
+                                               <div class="text-[11px] text-slate-500 mt-1">Tab: ${escapeHtml(hb.activeTab || 'upload')} • ${lastSeenStr}</div>`
+                                            : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                                                   <span class="w-2 h-2 rounded-full bg-slate-400"></span> Offline
+                                               </div>
+                                               <div class="text-[11px] text-slate-400 mt-1">Lần cuối: ${lastSeenStr}</div>`}
+                                    </td>
+                                    <td class="py-3 px-3 text-slate-700">
+                                        <div><strong>${examCount}</strong> đề thi</div>
+                                        <div><strong>${stuCount}</strong> học sinh</div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        ${acc.disabled
+                                            ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Vô hiệu hóa</span>`
+                                            : `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold">Đang hoạt động</span>`}
+                                    </td>
+                                    <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                                        <button onclick="toggleAdminDisabled('${escapeHtml(acc.user)}')" class="px-2.5 py-1.5 rounded-lg font-semibold border transition ${acc.disabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
+                                            ${acc.disabled ? 'Kích hoạt' : 'Vô hiệu hóa'}
+                                        </button>
+                                        <button onclick="deleteAdminAccount('${escapeHtml(acc.user)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition">
+                                            Xóa
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-rose-600 text-white border-rose-700',
+                warning: 'bg-amber-500 text-white border-amber-600',
+                info: 'bg-slate-800 text-white border-slate-900'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3500);
+        }
+
+        function showCustomConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+            document.getElementById('modal-cancel-btn').onclick = cleanup;
+            document.getElementById('modal-confirm-btn').onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            checkServerAuthOnLoad();
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'eduexam_sync_ping' || e.key === ADMIN_HEARTBEAT_STORE_KEY) {
+                if (!document.getElementById('server-app-shell').classList.contains('hidden')) {
+                    refreshServerDashboard();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

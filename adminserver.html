@@ -16,6 +16,10 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Firebase Compat SDK (Realtime Database) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -25,7 +29,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
 
     <style>
@@ -78,6 +82,41 @@
         </div>
     </div>
 
+    <!-- Modal Chỉnh sửa tài khoản Admin -->
+    <div id="edit-admin-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Cập nhật tài khoản Admin</h3>
+                    <p id="edit-admin-subtitle" class="text-xs text-slate-500 font-mono">---</p>
+                </div>
+                <button type="button" onclick="closeEditAdminModal()" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveEditAdmin(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-admin-key">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tên hiển thị Admin</label>
+                    <input type="text" id="edit-admin-display" required class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mật khẩu mới</label>
+                    <input type="text" id="edit-admin-pass" required minlength="4" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mã PIN khôi phục</label>
+                    <input type="text" id="edit-admin-pin" required maxlength="8" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm font-mono">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeEditAdminModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Giao diện chính Server (Ẩn hoàn toàn cho tới khi đăng nhập) -->
     <div id="server-app-shell" class="hidden flex-1 flex flex-col">
         <!-- Header Server -->
@@ -92,14 +131,14 @@
                             <h1 class="font-bold text-white text-lg leading-tight">EduExam Visual 2025</h1>
                             <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase">Admin Server</span>
                         </div>
-                        <p class="text-xs text-slate-400 hidden sm:block">Cấp tài khoản Admin • Giám sát trạng thái Realtime • Kiểm soát truy cập</p>
+                        <p class="text-xs text-slate-400 hidden sm:block">Firebase Realtime • Cấp tài khoản Admin • Giám sát trạng thái • Kiểm soát truy cập</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                    <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+                    <div id="cloud-sync-pill" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>Realtime Monitor</span>
+                        <span>Firebase Realtime</span>
                     </div>
                     <a href="admin.html" target="_blank" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -181,7 +220,10 @@
                             <input type="text" id="srv-admin-user" required placeholder="VD: gv_ly_01" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mật khẩu khởi tạo</label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-bold uppercase text-slate-500">Mật khẩu khởi tạo</label>
+                                <button type="button" onclick="generateRandomAdminPassword()" class="text-[11px] text-indigo-600 font-semibold hover:underline">Tạo mật khẩu</button>
+                            </div>
                             <input type="text" id="srv-admin-pass" required minlength="4" placeholder="Nhập mật khẩu..." class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm font-mono">
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
@@ -209,7 +251,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                         <div>
                             <h2 class="text-lg font-bold text-slate-900">Danh sách & Trạng thái Admin (Thời gian thực)</h2>
-                            <p id="server-last-sync-label" class="text-xs text-slate-500 mt-0.5">Tự động đồng bộ trạng thái hoạt động mỗi 2 giây...</p>
+                            <p id="server-last-sync-label" class="text-xs text-slate-500 mt-0.5">Đang kết nối Firebase Realtime Database...</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="text" id="srv-search-input" oninput="renderAdminAccountsTable()" placeholder="Tìm tên, TK, ID Private..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
@@ -226,109 +268,102 @@
     </div>
 
     <script>
-        const SERVER_SESSION_KEY = 'eduexam_server_auth_v1';
-        const ADMIN_ACCOUNTS_STORE_KEY = 'eduexam_admin_accounts_v1';
-        const ADMIN_HEARTBEAT_STORE_KEY = 'eduexam_admin_heartbeats_v1';
-        const ISSUED_STUDENTS_STORE_KEY = 'eduexam_issued_students_v1';
-        const DELETED_DEFAULT_ADMINS_KEY = 'eduexam_deleted_default_admins_v1';
+        // =========================================================================
+        // CẤU HÌNH FIREBASE REALTIME DATABASE
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDq0UKWmWIvTU7VWXRAo9P9fWAjehSjUrY",
+            authDomain: "eduexam-3d389.firebaseapp.com",
+            databaseURL: "https://eduexam-3d389-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "eduexam-3d389",
+            storageBucket: "eduexam-3d389.firebasestorage.app",
+            messagingSenderId: "567333407907",
+            appId: "1:567333407907:web:d168626e28b62857474316",
+            measurementId: "G-ZHP5VB5XFH"
+        };
 
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const rtdb = firebase.database();
+
+        const SERVER_SESSION_KEY = 'eduexam_server_auth_v1';
         const SERVER_CREDS = { user: 'superadmin', pass: 'server123' };
 
-        const DEFAULT_ADMIN_ACCOUNTS = [];
+        let adminsMap = {};
+        let heartbeatsMap = {};
+        let studentsMap = {};
+        let examsMap = {};
+        let submissionsMap = {};
+        let realtimeListenersAttached = false;
+        let staleCheckTimer = null;
 
-        const IDB_NAME = 'EduExamVisualDB_2025';
-        const IDB_VERSION = 1;
-        let cachedAllExams = [];
-        let realtimeTimer = null;
+        function encodeAccountKey(username) {
+            return encodeURIComponent(String(username || '').trim().toLowerCase()).replace(/\./g, '%2E');
+        }
 
-        function openExamDatabase() {
-            return new Promise((resolve, reject) => {
-                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains('exams')) db.createObjectStore('exams', { keyPath: 'id' });
-                    if (!db.objectStoreNames.contains('submissions')) db.createObjectStore('submissions', { keyPath: 'id' });
-                };
-                req.onsuccess = (e) => resolve(e.target.result);
-                req.onerror = (e) => reject(e.target.error);
+        function updateConnectionBadge(connected) {
+            const pill = document.getElementById('cloud-sync-pill');
+            if (!pill) return;
+            if (connected) {
+                pill.className = 'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold';
+                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>Firebase Realtime</span>`;
+            } else {
+                pill.className = 'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold';
+                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Đang kết nối...</span>`;
+            }
+        }
+
+        function attachRealtimeListeners() {
+            if (realtimeListenersAttached) return;
+            realtimeListenersAttached = true;
+
+            rtdb.ref('.info/connected').on('value', (snap) => {
+                updateConnectionBadge(Boolean(snap.val()));
             });
-        }
 
-        async function loadAllExamsCountMap() {
-            try {
-                const db = await openExamDatabase();
-                return new Promise((resolve) => {
-                    const tx = db.transaction('exams', 'readonly');
-                    const req = tx.objectStore('exams').getAll();
-                    req.onsuccess = () => {
-                        cachedAllExams = req.result || [];
-                        resolve(cachedAllExams);
-                    };
-                    req.onerror = () => resolve([]);
-                });
-            } catch (_) {
-                return [];
-            }
-        }
+            rtdb.ref('admins').on('value', (snap) => {
+                adminsMap = snap.val() || {};
+                renderAdminAccountsTable();
+                markSyncedNow();
+            }, (err) => {
+                console.error(err);
+                showToast('Lỗi đọc danh sách Admin từ Firebase. Kiểm tra Rules Realtime Database!', 'error');
+            });
 
-        function getDeletedDefaultUsers() {
-            try {
-                const arr = JSON.parse(localStorage.getItem(DELETED_DEFAULT_ADMINS_KEY) || '[]');
-                return Array.isArray(arr) ? arr.map(x => String(x).toLowerCase()) : [];
-            } catch (_) {
-                return [];
-            }
-        }
+            rtdb.ref('adminHeartbeats').on('value', (snap) => {
+                heartbeatsMap = snap.val() || {};
+                renderAdminAccountsTable();
+                markSyncedNow();
+            });
 
-        function getAllAdminAccounts() {
-            let custom = [];
-            try {
-                custom = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_STORE_KEY) || '[]');
-                if (!Array.isArray(custom)) custom = [];
-            } catch (_) { custom = []; }
+            rtdb.ref('students').on('value', (snap) => {
+                studentsMap = snap.val() || {};
+                renderAdminAccountsTable();
+            });
 
-            const map = new Map();
-            custom.forEach(a => {
-                if (a && a.user && a.privateId) {
-                    map.set(String(a.user).toLowerCase(), {
-                        recoveryPin: '1234',
-                        disabled: false,
-                        ...a
-                    });
+            rtdb.ref('exams').on('value', (snap) => {
+                examsMap = snap.val() || {};
+                renderAdminAccountsTable();
+            });
+
+            rtdb.ref('submissions').on('value', (snap) => {
+                submissionsMap = snap.val() || {};
+                renderAdminAccountsTable();
+            });
+
+            clearInterval(staleCheckTimer);
+            staleCheckTimer = setInterval(() => {
+                if (!document.getElementById('server-app-shell').classList.contains('hidden')) {
+                    renderAdminAccountsTable();
                 }
-            });
-            return Array.from(map.values());
+            }, 2000);
         }
 
-        function persistAdminAccount(acc) {
-            let custom = [];
-            try {
-                custom = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_STORE_KEY) || '[]');
-                if (!Array.isArray(custom)) custom = [];
-            } catch (_) { custom = []; }
-
-            const idx = custom.findIndex(x => String(x.user).toLowerCase() === String(acc.user).toLowerCase());
-            if (idx >= 0) custom[idx] = acc;
-            else custom.push(acc);
-
-            localStorage.setItem(ADMIN_ACCOUNTS_STORE_KEY, JSON.stringify(custom));
-            localStorage.setItem('eduexam_sync_ping', String(Date.now()));
-        }
-
-        function getHeartbeatsMap() {
-            try {
-                return JSON.parse(localStorage.getItem(ADMIN_HEARTBEAT_STORE_KEY) || '{}') || {};
-            } catch (_) {
-                return {};
-            }
-        }
-
-        function getIssuedStudentsList() {
-            try {
-                const arr = JSON.parse(localStorage.getItem(ISSUED_STUDENTS_STORE_KEY) || '[]');
-                return Array.isArray(arr) ? arr : [];
-            } catch (_) {
-                return [];
+        function markSyncedNow() {
+            const label = document.getElementById('server-last-sync-label');
+            if (label) {
+                label.textContent = `Đồng bộ realtime lúc: ${new Date().toLocaleTimeString('vi-VN')} (Qua Firebase Realtime Database)`;
             }
         }
 
@@ -358,7 +393,7 @@
 
         function handleServerLogout() {
             localStorage.removeItem(SERVER_SESSION_KEY);
-            clearInterval(realtimeTimer);
+            clearInterval(staleCheckTimer);
             document.getElementById('server-app-shell').classList.add('hidden');
             document.getElementById('server-login-screen').classList.remove('hidden');
             document.getElementById('server-pass-input').value = '';
@@ -368,9 +403,8 @@
             document.getElementById('server-login-screen').classList.add('hidden');
             document.getElementById('server-app-shell').classList.remove('hidden');
             generateRandomPrivateId();
-            refreshServerDashboard();
-            clearInterval(realtimeTimer);
-            realtimeTimer = setInterval(refreshServerDashboard, 2000);
+            attachRealtimeListeners();
+            renderAdminAccountsTable();
         }
 
         function checkServerAuthOnLoad() {
@@ -392,7 +426,18 @@
             document.getElementById('srv-admin-pid').value = `ADM-${code}`;
         }
 
-        function handleServerCreateAdmin(e) {
+        function generateRandomAdminPassword() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+            let pass = '';
+            for (let i = 0; i < 8; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('srv-admin-pass').value = pass;
+        }
+
+        function getAllAdminAccounts() {
+            return Object.values(adminsMap || {}).filter(a => a && a.user && a.privateId);
+        }
+
+        async function handleServerCreateAdmin(e) {
             e.preventDefault();
             const displayName = document.getElementById('srv-admin-display').value.trim();
             const user = document.getElementById('srv-admin-user').value.trim();
@@ -401,8 +446,8 @@
             const recoveryPin = document.getElementById('srv-admin-pin').value.trim() || '1234';
 
             const all = getAllAdminAccounts();
-            if (all.some(a => a.user.toLowerCase() === user.toLowerCase())) {
-                showToast('Tài khoản Admin này đã tồn tại!', 'error');
+            if (all.some(a => String(a.user).toLowerCase() === user.toLowerCase())) {
+                showToast('Tài khoản Admin này đã tồn tại trên Firebase!', 'error');
                 return;
             }
             if (all.some(a => String(a.privateId).toUpperCase() === privateId)) {
@@ -410,78 +455,139 @@
                 return;
             }
 
-            persistAdminAccount({
+            const key = encodeAccountKey(user);
+            const record = {
                 user,
                 pass,
                 displayName,
                 privateId,
                 recoveryPin,
                 disabled: false,
-                createdAt: new Date().toLocaleString('vi-VN')
-            });
+                createdAt: new Date().toLocaleString('vi-VN'),
+                createdAtTs: Date.now()
+            };
 
-            document.getElementById('srv-admin-display').value = '';
-            document.getElementById('srv-admin-user').value = '';
-            document.getElementById('srv-admin-pass').value = '';
-            generateRandomPrivateId();
-            refreshServerDashboard();
-            showToast(`Đã cấp tài khoản Admin "${user}" (ID: ${privateId})!`, 'success');
+            try {
+                await rtdb.ref(`admins/${key}`).set(record);
+                document.getElementById('srv-admin-display').value = '';
+                document.getElementById('srv-admin-user').value = '';
+                document.getElementById('srv-admin-pass').value = '';
+                generateRandomPrivateId();
+                showToast(`Đã cấp tài khoản Admin "${user}" (ID: ${privateId}) lên Firebase!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Không thể ghi lên Firebase Realtime Database. Kiểm tra Rules!', 'error');
+            }
         }
 
-        function toggleAdminDisabled(username) {
-            const all = getAllAdminAccounts();
-            const target = all.find(a => a.user.toLowerCase() === username.toLowerCase());
+        function openEditAdminModal(username) {
+            const target = getAllAdminAccounts().find(a => String(a.user).toLowerCase() === String(username || '').toLowerCase());
             if (!target) return;
 
-            target.disabled = !target.disabled;
-            persistAdminAccount(target);
-            refreshServerDashboard();
-            showToast(
-                target.disabled
-                    ? `Đã vô hiệu hóa tài khoản "${target.user}". Admin này sẽ bị chặn truy cập ngay!`
-                    : `Đã kích hoạt lại tài khoản "${target.user}".`,
-                target.disabled ? 'warning' : 'success'
-            );
+            document.getElementById('edit-admin-key').value = encodeAccountKey(target.user);
+            document.getElementById('edit-admin-subtitle').textContent = `TK: ${target.user} • ID: ${String(target.privateId).toUpperCase()}`;
+            document.getElementById('edit-admin-display').value = target.displayName || '';
+            document.getElementById('edit-admin-pass').value = target.pass || '';
+            document.getElementById('edit-admin-pin').value = target.recoveryPin || '1234';
+
+            const modal = document.getElementById('edit-admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditAdminModal() {
+            const modal = document.getElementById('edit-admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleSaveEditAdmin(e) {
+            e.preventDefault();
+            const key = document.getElementById('edit-admin-key').value;
+            const displayName = document.getElementById('edit-admin-display').value.trim();
+            const pass = document.getElementById('edit-admin-pass').value;
+            const recoveryPin = document.getElementById('edit-admin-pin').value.trim() || '1234';
+
+            if (!key || !displayName || !pass) return;
+
+            try {
+                await rtdb.ref(`admins/${key}`).update({
+                    displayName,
+                    pass,
+                    recoveryPin,
+                    updatedAt: new Date().toLocaleString('vi-VN')
+                });
+                closeEditAdminModal();
+                showToast('Đã cập nhật thông tin tài khoản Admin trên Firebase!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi cập nhật tài khoản Admin trên Firebase!', 'error');
+            }
+        }
+
+        async function toggleAdminDisabled(username) {
+            const lower = String(username || '').toLowerCase();
+            const target = getAllAdminAccounts().find(a => String(a.user).toLowerCase() === lower);
+            if (!target) return;
+
+            const nextDisabled = !target.disabled;
+            const key = encodeAccountKey(target.user);
+
+            try {
+                await rtdb.ref(`admins/${key}/disabled`).set(nextDisabled);
+                if (nextDisabled) {
+                    await rtdb.ref(`adminHeartbeats/${key}`).update({
+                        status: 'offline',
+                        lastSeen: Date.now()
+                    });
+                }
+                showToast(
+                    nextDisabled
+                        ? `Đã vô hiệu hóa tài khoản "${target.user}".`
+                        : `Đã kích hoạt lại tài khoản "${target.user}".`,
+                    nextDisabled ? 'warning' : 'success'
+                );
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi cập nhật trạng thái tài khoản trên Firebase!', 'error');
+            }
         }
 
         function deleteAdminAccount(username) {
             showCustomConfirm(
                 'Xóa tài khoản Admin',
-                `Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản Admin "${username}"? Tài khoản này sẽ không thể đăng nhập được nữa.`,
-                () => {
-                    const lower = username.toLowerCase();
-                    let custom = [];
+                `Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản Admin "${username}" khỏi Firebase? Tài khoản này sẽ không thể đăng nhập được nữa.`,
+                async () => {
+                    const lower = String(username || '').toLowerCase();
+                    const key = encodeAccountKey(username);
                     try {
-                        custom = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_STORE_KEY) || '[]');
-                        if (!Array.isArray(custom)) custom = [];
-                    } catch (_) { custom = []; }
-                    custom = custom.filter(x => String(x.user).toLowerCase() !== lower);
-                    localStorage.setItem(ADMIN_ACCOUNTS_STORE_KEY, JSON.stringify(custom));
-
-                    const hb = getHeartbeatsMap();
-                    delete hb[lower];
-                    localStorage.setItem(ADMIN_HEARTBEAT_STORE_KEY, JSON.stringify(hb));
-
-                    localStorage.setItem('eduexam_sync_ping', String(Date.now()));
-                    refreshServerDashboard();
-                    showToast(`Đã xóa tài khoản Admin "${username}".`, 'info');
+                        await rtdb.ref(`admins/${key}`).remove();
+                        await rtdb.ref(`adminHeartbeats/${key}`).remove();
+                        showToast(`Đã xóa tài khoản Admin "${username}".`, 'info');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Lỗi khi xóa tài khoản Admin trên Firebase!', 'error');
+                    }
                 }
             );
         }
 
-        async function refreshServerDashboard() {
-            await loadAllExamsCountMap();
+        function copyAdminCredentials(acc) {
+            const text = `Tài khoản Admin: ${acc.user} | Mật khẩu: ${acc.pass} | ID Private: ${String(acc.privateId).toUpperCase()} | PIN: ${acc.recoveryPin || '1234'}`;
+            navigator.clipboard?.writeText(text);
+            showToast(`Đã sao chép thông tin của Admin "${acc.user}"!`, 'info');
+        }
+
+        function refreshServerDashboard() {
             renderAdminAccountsTable();
-            const label = document.getElementById('server-last-sync-label');
-            if (label) {
-                label.textContent = `Cập nhật thời gian thực lúc: ${new Date().toLocaleTimeString('vi-VN')} (Tự động đồng bộ mỗi 2 giây)`;
-            }
+            markSyncedNow();
         }
 
         function renderAdminAccountsTable() {
             const all = getAllAdminAccounts();
-            const hbMap = getHeartbeatsMap();
-            const students = getIssuedStudentsList();
+            const studentsList = Object.values(studentsMap || {});
+            const examsList = Object.values(examsMap || {});
+            const submissionsList = Object.values(submissionsMap || {});
             const now = Date.now();
             const q = (document.getElementById('srv-search-input')?.value || '').trim().toLowerCase();
 
@@ -490,8 +596,9 @@
             let disabledCount = 0;
 
             all.forEach(acc => {
-                const hb = hbMap[acc.user.toLowerCase()];
-                const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 10000);
+                const key = encodeAccountKey(acc.user);
+                const hb = heartbeatsMap[key] || heartbeatsMap[String(acc.user).toLowerCase()];
+                const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 12000);
                 if (isOnline) onlineCount++;
                 if (acc.disabled) disabledCount++;
                 else activeCount++;
@@ -505,15 +612,17 @@
             const filtered = all.filter(acc => {
                 if (!q) return true;
                 return (
-                    acc.user.toLowerCase().includes(q) ||
-                    (acc.displayName || '').toLowerCase().includes(q) ||
-                    (acc.privateId || '').toLowerCase().includes(q)
+                    String(acc.user).toLowerCase().includes(q) ||
+                    String(acc.displayName || '').toLowerCase().includes(q) ||
+                    String(acc.privateId || '').toLowerCase().includes(q)
                 );
             });
 
             const wrap = document.getElementById('server-admins-table-wrap');
+            if (!wrap) return;
+
             if (filtered.length === 0) {
-                wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">Chưa có tài khoản Admin nào được cấp từ Admin Server.</div>`;
+                wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">Chưa có tài khoản Admin nào trên Firebase Realtime Database.</div>`;
                 return;
             }
 
@@ -531,12 +640,14 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         ${filtered.map(acc => {
-                            const hb = hbMap[acc.user.toLowerCase()];
-                            const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 10000);
+                            const key = encodeAccountKey(acc.user);
+                            const hb = heartbeatsMap[key] || heartbeatsMap[String(acc.user).toLowerCase()];
+                            const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 12000);
                             const lastSeenStr = hb?.lastSeen ? new Date(hb.lastSeen).toLocaleTimeString('vi-VN') : 'Chưa hoạt động';
                             const pidUpper = String(acc.privateId || '').toUpperCase();
-                            const examCount = cachedAllExams.filter(e => String(e.adminPrivateId || '').toUpperCase() === pidUpper).length;
-                            const stuCount = students.filter(s => String(s.adminPrivateId || '').toUpperCase() === pidUpper).length;
+                            const examCount = examsList.filter(e => String(e?.adminPrivateId || '').toUpperCase() === pidUpper).length;
+                            const stuCount = studentsList.filter(s => String(s?.adminPrivateId || '').toUpperCase() === pidUpper).length;
+                            const subCount = submissionsList.filter(s => String(s?.adminPrivateId || '').toUpperCase() === pidUpper).length;
 
                             return `
                                 <tr class="hover:bg-slate-50/80 transition">
@@ -561,14 +672,25 @@
                                     </td>
                                     <td class="py-3 px-3 text-slate-700">
                                         <div><strong>${examCount}</strong> đề thi</div>
-                                        <div><strong>${stuCount}</strong> học sinh</div>
+                                        <div><strong>${stuCount}</strong> học sinh • <strong>${subCount}</strong> bài nộp</div>
                                     </td>
                                     <td class="py-3 px-3">
                                         ${acc.disabled
                                             ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Vô hiệu hóa</span>`
                                             : `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold">Đang hoạt động</span>`}
                                     </td>
-                                    <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                                    <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
+                                        <button onclick='copyAdminCredentials(${JSON.stringify({
+                                            user: acc.user,
+                                            pass: acc.pass,
+                                            privateId: pidUpper,
+                                            recoveryPin: acc.recoveryPin || '1234'
+                                        })})' class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition">
+                                            Copy
+                                        </button>
+                                        <button onclick="openEditAdminModal('${escapeHtml(acc.user)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold transition">
+                                            Sửa
+                                        </button>
                                         <button onclick="toggleAdminDisabled('${escapeHtml(acc.user)}')" class="px-2.5 py-1.5 rounded-lg font-semibold border transition ${acc.disabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
                                             ${acc.disabled ? 'Kích hoạt' : 'Vô hiệu hóa'}
                                         </button>
@@ -634,14 +756,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             checkServerAuthOnLoad();
-        });
-
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'eduexam_sync_ping' || e.key === ADMIN_HEARTBEAT_STORE_KEY) {
-                if (!document.getElementById('server-app-shell').classList.contains('hidden')) {
-                    refreshServerDashboard();
-                }
-            }
         });
     </script>
 </body>

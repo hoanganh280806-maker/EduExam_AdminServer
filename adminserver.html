@@ -264,6 +264,113 @@
                     <div id="server-admins-table-wrap" class="mt-4 overflow-x-auto"></div>
                 </div>
             </div>
+
+            <!-- KHU VỰC MỚI: QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (KHÁCH) -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Quản lý Đề & Đáp án cho Tài khoản Không đăng nhập</h2>
+                            <p class="text-xs text-slate-500">Học sinh không đăng nhập sẽ thấy tất cả đề tại đây, nhưng chỉ được phép làm các đề đang bật cho phép làm.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="resetGuestExamForm()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                        + Tạo đề khách mới
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Form Thêm / Sửa đề & đáp án cho khách -->
+                    <form onsubmit="handleSaveGuestExam(event)" class="lg:col-span-6 space-y-4 bg-slate-50/70 border border-slate-200 rounded-2xl p-5">
+                        <input type="hidden" id="guest-exam-edit-id">
+                        <div class="flex items-center justify-between">
+                            <h3 id="guest-exam-form-title" class="font-bold text-slate-900 text-sm">Thêm đề thi & đáp án (Chế độ không đăng nhập)</h3>
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">Admin Server</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tên đề thi</label>
+                            <input type="text" id="guest-exam-title" required placeholder="VD: Đề kiểm tra 15 phút - Chế độ khách" class="w-full bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Thời gian (phút)</label>
+                                <input type="number" id="guest-exam-duration" min="1" max="300" value="45" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Chế độ mở đề</label>
+                                <select id="guest-exam-schedule-mode" onchange="toggleGuestScheduleFields()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                                    <option value="always">Mở tự do</option>
+                                    <option value="duration">Đếm ngược từ lúc mở</option>
+                                    <option value="window">Khung giờ mở/đóng</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1 flex items-end">
+                                <label class="w-full flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer select-none">
+                                    <input type="checkbox" id="guest-exam-allow-do" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-emerald-700">Cho phép làm</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="guest-sched-duration-wrap" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Số phút hiệu lực kể từ lúc tạo/lưu</label>
+                            <input type="number" id="guest-exam-window-mins" min="1" max="1440" value="60" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono">
+                        </div>
+
+                        <div id="guest-sched-window-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mở từ lúc</label>
+                                <input type="datetime-local" id="guest-exam-open-at" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Đóng lúc</label>
+                                <input type="datetime-local" id="guest-exam-close-at" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                            </div>
+                        </div>
+
+                        <!-- Ảnh trang đề gốc -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold uppercase text-slate-500">Ảnh trang đề gốc (có thể chọn nhiều ảnh)</label>
+                                <span id="guest-pages-count" class="text-[11px] font-semibold text-indigo-700">0 trang</span>
+                            </div>
+                            <input type="file" id="guest-exam-pages-input" accept="image/*" multiple onchange="handleGuestPagesUpload(event)" class="w-full text-xs bg-white border border-slate-300 rounded-xl p-2">
+                            <div id="guest-pages-preview" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Danh sách câu hỏi & đáp án -->
+                        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="block text-xs font-bold uppercase text-slate-500">Câu hỏi & Đáp án đúng</label>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="addGuestQuestion('mcq')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">+ Trắc nghiệm</button>
+                                    <button type="button" onclick="addGuestQuestion('tf')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold">+ Đúng/Sai</button>
+                                    <button type="button" onclick="addGuestQuestion('short')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">+ Trả lời ngắn</button>
+                                </div>
+                            </div>
+                            <div id="guest-questions-builder" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-end gap-2">
+                            <button type="button" onclick="resetGuestExamForm()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Làm mới form</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">Lưu đề & đáp án cho khách</button>
+                        </div>
+                    </form>
+
+                    <!-- Danh sách đề khách đã đăng -->
+                    <div class="lg:col-span-6 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-sm">Danh sách đề dành cho tài khoản không đăng nhập (<span id="guest-exams-total-count">0</span>)</h3>
+                        </div>
+                        <div id="guest-exams-list-wrap" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -295,8 +402,13 @@
         let studentsMap = {};
         let examsMap = {};
         let submissionsMap = {};
+        let guestExamsMap = {};
         let realtimeListenersAttached = false;
         let staleCheckTimer = null;
+
+        // State form quản lý đề khách của Admin Server
+        let guestDraftPages = [];
+        let guestDraftQuestions = [];
 
         function encodeAccountKey(username) {
             return encodeURIComponent(String(username || '').trim().toLowerCase()).replace(/\./g, '%2E');
@@ -352,10 +464,17 @@
                 renderAdminAccountsTable();
             });
 
+            rtdb.ref('guestExams').on('value', (snap) => {
+                guestExamsMap = snap.val() || {};
+                renderGuestExamsList();
+                markSyncedNow();
+            });
+
             clearInterval(staleCheckTimer);
             staleCheckTimer = setInterval(() => {
                 if (!document.getElementById('server-app-shell').classList.contains('hidden')) {
                     renderAdminAccountsTable();
+                    renderGuestExamsList();
                 }
             }, 2000);
         }
@@ -403,8 +522,10 @@
             document.getElementById('server-login-screen').classList.add('hidden');
             document.getElementById('server-app-shell').classList.remove('hidden');
             generateRandomPrivateId();
+            resetGuestExamForm();
             attachRealtimeListeners();
             renderAdminAccountsTable();
+            renderGuestExamsList();
         }
 
         function checkServerAuthOnLoad() {
@@ -580,6 +701,7 @@
 
         function refreshServerDashboard() {
             renderAdminAccountsTable();
+            renderGuestExamsList();
             markSyncedNow();
         }
 
@@ -704,6 +826,389 @@
                     </tbody>
                 </table>
             `;
+        }
+
+        // =========================================================================
+        // QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (ADMIN SERVER)
+        // =========================================================================
+        function toggleGuestScheduleFields() {
+            const mode = document.getElementById('guest-exam-schedule-mode')?.value || 'always';
+            document.getElementById('guest-sched-duration-wrap')?.classList.toggle('hidden', mode !== 'duration');
+            document.getElementById('guest-sched-window-wrap')?.classList.toggle('hidden', mode !== 'window');
+        }
+
+        function toDateTimeLocalStr(ts) {
+            if (!ts) return '';
+            const d = new Date(Number(ts));
+            if (Number.isNaN(d.getTime())) return '';
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function resetGuestExamForm() {
+            document.getElementById('guest-exam-edit-id').value = '';
+            document.getElementById('guest-exam-form-title').textContent = 'Thêm đề thi & đáp án (Chế độ không đăng nhập)';
+            document.getElementById('guest-exam-title').value = '';
+            document.getElementById('guest-exam-duration').value = '45';
+            document.getElementById('guest-exam-schedule-mode').value = 'always';
+            document.getElementById('guest-exam-window-mins').value = '60';
+            document.getElementById('guest-exam-open-at').value = '';
+            document.getElementById('guest-exam-close-at').value = '';
+            document.getElementById('guest-exam-allow-do').checked = true;
+            const fileInput = document.getElementById('guest-exam-pages-input');
+            if (fileInput) fileInput.value = '';
+            guestDraftPages = [];
+            guestDraftQuestions = [
+                { number: 1, type: 'mcq', correctAnswer: 'A' }
+            ];
+            toggleGuestScheduleFields();
+            renderGuestPagesPreview();
+            renderGuestQuestionsBuilder();
+        }
+
+        function handleGuestPagesUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            Promise.all(files.map(file => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, dataUrl: reader.result });
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            }))).then(results => {
+                const valid = results.filter(Boolean);
+                guestDraftPages = guestDraftPages.concat(valid);
+                renderGuestPagesPreview();
+            });
+        }
+
+        function removeGuestDraftPage(idx) {
+            guestDraftPages.splice(idx, 1);
+            renderGuestPagesPreview();
+        }
+
+        function renderGuestPagesPreview() {
+            const countEl = document.getElementById('guest-pages-count');
+            const wrap = document.getElementById('guest-pages-preview');
+            if (countEl) countEl.textContent = `${guestDraftPages.length} trang`;
+            if (!wrap) return;
+
+            if (!guestDraftPages.length) {
+                wrap.innerHTML = `<span class="text-xs text-slate-400">Chưa có ảnh trang đề.</span>`;
+                return;
+            }
+
+            wrap.innerHTML = guestDraftPages.map((p, i) => `
+                <div class="relative w-16 h-20 rounded-lg border border-slate-300 overflow-hidden bg-white">
+                    <img src="${p.dataUrl}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeGuestDraftPage(${i})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">×</button>
+                </div>
+            `).join('');
+        }
+
+        function addGuestQuestion(type = 'mcq') {
+            const nextNum = guestDraftQuestions.length + 1;
+            if (type === 'tf') {
+                guestDraftQuestions.push({
+                    number: nextNum,
+                    type: 'tf',
+                    statements: [
+                        { key: 'a', label: 'Ý a)', correctAnswer: 'Đúng' },
+                        { key: 'b', label: 'Ý b)', correctAnswer: 'Sai' },
+                        { key: 'c', label: 'Ý c)', correctAnswer: 'Đúng' },
+                        { key: 'd', label: 'Ý d)', correctAnswer: 'Sai' }
+                    ]
+                });
+            } else if (type === 'short') {
+                guestDraftQuestions.push({
+                    number: nextNum,
+                    type: 'short',
+                    correctAnswer: ''
+                });
+            } else {
+                guestDraftQuestions.push({
+                    number: nextNum,
+                    type: 'mcq',
+                    correctAnswer: 'A'
+                });
+            }
+            renderGuestQuestionsBuilder();
+        }
+
+        function removeGuestQuestion(qIdx) {
+            guestDraftQuestions.splice(qIdx, 1);
+            guestDraftQuestions.forEach((q, idx) => { q.number = idx + 1; });
+            renderGuestQuestionsBuilder();
+        }
+
+        function setGuestQuestionMcqAns(qIdx, ans) {
+            if (!guestDraftQuestions[qIdx]) return;
+            guestDraftQuestions[qIdx].correctAnswer = ans;
+            renderGuestQuestionsBuilder();
+        }
+
+        function setGuestQuestionShortAns(qIdx, val) {
+            if (!guestDraftQuestions[qIdx]) return;
+            guestDraftQuestions[qIdx].correctAnswer = val;
+        }
+
+        function setGuestStatementAns(qIdx, sIdx, ans) {
+            const st = guestDraftQuestions[qIdx]?.statements?.[sIdx];
+            if (!st) return;
+            st.correctAnswer = ans;
+            renderGuestQuestionsBuilder();
+        }
+
+        function renderGuestQuestionsBuilder() {
+            const wrap = document.getElementById('guest-questions-builder');
+            if (!wrap) return;
+
+            if (!guestDraftQuestions.length) {
+                wrap.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 border border-dashed border-slate-300 rounded-xl">Chưa có câu hỏi nào. Nhấn nút thêm câu hỏi ở trên.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = guestDraftQuestions.map((q, qIdx) => {
+                const qNum = q.number ?? (qIdx + 1);
+                if (q.type === 'tf') {
+                    return `
+                        <div class="p-3 rounded-xl bg-white border border-purple-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-purple-900">Câu ${qNum} • Đúng/Sai từng ý</span>
+                                <button type="button" onclick="removeGuestQuestion(${qIdx})" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                ${(q.statements || []).map((st, sIdx) => `
+                                    <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                                        <span class="font-bold">${escapeHtml(st.label || `Ý ${st.key})`)}</span>
+                                        <div class="flex gap-1">
+                                            ${['Đúng', 'Sai'].map(ch => `
+                                                <button type="button" onclick="setGuestStatementAns(${qIdx}, ${sIdx}, '${ch}')" class="px-1.5 py-0.5 rounded text-[11px] font-bold ${st.correctAnswer === ch ? 'bg-purple-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${ch}</button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (q.type === 'short') {
+                    return `
+                        <div class="p-3 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-900">Câu ${qNum}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Trả lời ngắn</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" value="${escapeHtml(q.correctAnswer || '')}" oninput="setGuestQuestionShortAns(${qIdx}, this.value)" placeholder="Đáp án đúng..." class="w-36 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold">
+                                <button type="button" onclick="removeGuestQuestion(${qIdx})" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-900">Câu ${qNum} • Trắc nghiệm</span>
+                        <div class="flex items-center gap-1.5">
+                            ${['A', 'B', 'C', 'D'].map(opt => `
+                                <button type="button" onclick="setGuestQuestionMcqAns(${qIdx}, '${opt}')" class="w-7 h-7 rounded-lg text-xs font-bold border ${q.correctAnswer === opt ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-300'}">${opt}</button>
+                            `).join('')}
+                            <button type="button" onclick="removeGuestQuestion(${qIdx})" class="ml-1 text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleSaveGuestExam(e) {
+            e.preventDefault();
+            const title = document.getElementById('guest-exam-title').value.trim();
+            if (!title) return;
+
+            const editId = document.getElementById('guest-exam-edit-id').value.trim();
+            const existing = editId ? (guestExamsMap[editId] || null) : null;
+            const examId = editId || ('gexam_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+
+            const allowDo = Boolean(document.getElementById('guest-exam-allow-do').checked);
+            const scheduleMode = document.getElementById('guest-exam-schedule-mode').value || 'always';
+            const durationMinutes = Math.max(1, parseInt(document.getElementById('guest-exam-duration').value, 10) || 45);
+            const windowDurationMinutes = Math.max(1, parseInt(document.getElementById('guest-exam-window-mins').value, 10) || 60);
+            const openRaw = document.getElementById('guest-exam-open-at').value;
+            const closeRaw = document.getElementById('guest-exam-close-at').value;
+            const openAtTs = openRaw ? new Date(openRaw).getTime() : null;
+            const closeAtTs = closeRaw ? new Date(closeRaw).getTime() : null;
+
+            const normalizedQuestions = guestDraftQuestions.map((q, idx) => ({
+                ...q,
+                number: idx + 1
+            }));
+
+            const payload = {
+                id: examId,
+                title,
+                durationMinutes,
+                scheduleMode,
+                windowDurationMinutes,
+                windowStartedAtTs: existing?.windowStartedAtTs || Date.now(),
+                openAtTs: Number.isFinite(openAtTs) ? openAtTs : null,
+                closeAtTs: Number.isFinite(closeAtTs) ? closeAtTs : null,
+                allowGuestDo: allowDo,
+                isLocked: !allowDo,
+                isGuestExam: true,
+                allowGuest: true,
+                managedByServer: true,
+                source: 'adminserver',
+                pages: guestDraftPages,
+                questions: normalizedQuestions,
+                createdAt: existing?.createdAt || new Date().toLocaleString('vi-VN'),
+                createdAtTs: existing?.createdAtTs || Date.now(),
+                updatedAt: new Date().toLocaleString('vi-VN')
+            };
+
+            try {
+                await rtdb.ref(`guestExams/${examId}`).set(payload);
+                showToast(editId ? `Đã cập nhật đề khách "${title}".` : `Đã đăng đề khách "${title}" lên hệ thống.`, 'success');
+                resetGuestExamForm();
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi lưu đề khách lên Firebase Realtime Database!', 'error');
+            }
+        }
+
+        function editGuestExamById(examId) {
+            const ex = guestExamsMap[examId];
+            if (!ex) return;
+
+            document.getElementById('guest-exam-edit-id').value = ex.id;
+            document.getElementById('guest-exam-form-title').textContent = `Chỉnh sửa đề: ${ex.title}`;
+            document.getElementById('guest-exam-title').value = ex.title || '';
+            document.getElementById('guest-exam-duration').value = ex.durationMinutes || 45;
+            document.getElementById('guest-exam-schedule-mode').value = ex.scheduleMode || 'always';
+            document.getElementById('guest-exam-window-mins').value = ex.windowDurationMinutes || 60;
+            document.getElementById('guest-exam-open-at').value = toDateTimeLocalStr(ex.openAtTs);
+            document.getElementById('guest-exam-close-at').value = toDateTimeLocalStr(ex.closeAtTs);
+
+            const isAllowed = (ex.allowGuestDo !== undefined) ? Boolean(ex.allowGuestDo) : !ex.isLocked;
+            document.getElementById('guest-exam-allow-do').checked = isAllowed;
+
+            guestDraftPages = Array.isArray(ex.pages) ? ex.pages.map(p => ({ ...p })) : [];
+            guestDraftQuestions = Array.isArray(ex.questions) ? JSON.parse(JSON.stringify(ex.questions)) : [];
+
+            toggleGuestScheduleFields();
+            renderGuestPagesPreview();
+            renderGuestQuestionsBuilder();
+        }
+
+        async function toggleGuestExamPermission(examId) {
+            const ex = guestExamsMap[examId];
+            if (!ex) return;
+            const currentAllowed = (ex.allowGuestDo !== undefined) ? Boolean(ex.allowGuestDo) : !ex.isLocked;
+            const nextAllowed = !currentAllowed;
+            try {
+                await rtdb.ref(`guestExams/${examId}`).update({
+                    allowGuestDo: nextAllowed,
+                    isLocked: !nextAllowed,
+                    updatedAt: new Date().toLocaleString('vi-VN')
+                });
+                showToast(
+                    nextAllowed
+                        ? `Đã CHO PHÉP làm đề "${ex.title}" cho tài khoản không đăng nhập.`
+                        : `Đã TẠM KHÓA quyền làm đề "${ex.title}" cho tài khoản không đăng nhập.`,
+                    nextAllowed ? 'success' : 'warning'
+                );
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi cập nhật quyền làm đề!', 'error');
+            }
+        }
+
+        function deleteGuestExamById(examId) {
+            const ex = guestExamsMap[examId];
+            if (!ex) return;
+            showCustomConfirm(
+                'Xóa đề thi khách',
+                `Bạn có chắc muốn xóa đề "${ex.title}" khỏi danh sách đề của Admin Server?`,
+                async () => {
+                    try {
+                        await rtdb.ref(`guestExams/${examId}`).remove();
+                        if (document.getElementById('guest-exam-edit-id').value === examId) {
+                            resetGuestExamForm();
+                        }
+                        showToast(`Đã xóa đề "${ex.title}".`, 'info');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Lỗi khi xóa đề khách!', 'error');
+                    }
+                }
+            );
+        }
+
+        function checkGuestExamCurrentlyAllowed(ex, nowTs = Date.now()) {
+            const allowFlag = (ex.allowGuestDo !== undefined) ? Boolean(ex.allowGuestDo) : !ex.isLocked;
+            if (!allowFlag || ex.isLocked) return { allowed: false, label: 'Không cho phép làm' };
+
+            const mode = ex.scheduleMode || 'always';
+            if (mode === 'duration') {
+                const mins = Math.max(1, parseInt(ex.windowDurationMinutes, 10) || 60);
+                const startTs = Number(ex.windowStartedAtTs || ex.createdAtTs || nowTs);
+                if (nowTs > startTs + mins * 60 * 1000) {
+                    return { allowed: false, label: 'Hết thời gian mở' };
+                }
+            } else if (mode === 'window') {
+                if (ex.openAtTs && nowTs < Number(ex.openAtTs)) {
+                    return { allowed: false, label: 'Chưa tới giờ mở' };
+                }
+                if (ex.closeAtTs && nowTs > Number(ex.closeAtTs)) {
+                    return { allowed: false, label: 'Đã quá giờ đóng' };
+                }
+            }
+            return { allowed: true, label: 'Đang cho phép làm' };
+        }
+
+        function renderGuestExamsList() {
+            const list = Object.values(guestExamsMap || {}).filter(Boolean).sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+            const countEl = document.getElementById('guest-exams-total-count');
+            const wrap = document.getElementById('guest-exams-list-wrap');
+            if (countEl) countEl.textContent = list.length;
+            if (!wrap) return;
+
+            if (!list.length) {
+                wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">Chưa có đề thi nào được đăng cho tài khoản không đăng nhập.</div>`;
+                return;
+            }
+
+            const now = Date.now();
+            wrap.innerHTML = list.map(ex => {
+                const status = checkGuestExamCurrentlyAllowed(ex, now);
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(ex.title)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${status.allowed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                                    ${escapeHtml(status.label)}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                ${ex.questions?.length || 0} câu • ${ex.durationMinutes || 45} phút • ${ex.pages?.length || 0} trang ảnh
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                            <button type="button" onclick="toggleGuestExamPermission('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${status.allowed ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
+                                ${status.allowed ? 'Khóa làm' : 'Cho phép làm'}
+                            </button>
+                            <button type="button" onclick="editGuestExamById('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+                                Sửa đề & đáp án
+                            </button>
+                            <button type="button" onclick="deleteGuestExamById('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+                                Xóa
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function showToast(message, type = 'info') {

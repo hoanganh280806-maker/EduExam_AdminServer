@@ -430,7 +430,7 @@
                             <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">TÀI KHOẢN KHÔNG ĐĂNG NHẬP (KHÁCH)</span>
                             <h2 class="text-lg font-bold text-slate-900">Quét Đề PDF/Hình ảnh • Phiếu Đáp Án • Kho Đề Khách</h2>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">Tải file đề PDF hoặc ảnh, tự động quét câu Trắc nghiệm 4 đáp án, Đúng/Sai, Trả lời ngắn sang phiếu trả lời và xuất bản vào Kho đề.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Tải file đề PDF hoặc ảnh, tự động in câu Trắc nghiệm 4 đáp án (chọn 1 đáp án đúng) sang Phiếu trả lời; câu Đúng/Sai và Trả lời ngắn do AdminServer tự thêm.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="switchGuestTab('upload')" id="btn-guest-tab-upload" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
@@ -512,7 +512,7 @@
                                 <i data-lucide="scan-text" class="w-5 h-5"></i>
                             </div>
                             <div class="text-sm font-bold text-slate-800">Nhấn để tải file PDF đề thi hoặc chọn các hình ảnh trang đề</div>
-                            <div class="text-xs text-slate-500 mt-1">Hệ thống tự động quét và đưa toàn bộ câu Trắc nghiệm 4 ĐA, Đúng/Sai, Trả lời ngắn sang Phiếu trả lời bên cạnh</div>
+                            <div class="text-xs text-slate-500 mt-1">Khi quét đề, hệ thống chỉ in ra Phiếu trả lời các câu Trắc nghiệm 4 ĐA (chọn 1 đáp án đúng); câu Đúng/Sai & Trả lời ngắn do AdminServer tự thêm</div>
                             <input type="file" id="g-exam-files-input" accept="image/*,application/pdf,.pdf" multiple onchange="handleGuestUploadAndScan(event)" class="hidden">
                         </label>
                     </div>
@@ -543,10 +543,10 @@
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-slate-800">Nội dung quét từ đề</span>
                                     <button type="button" onclick="rescanFromExtractedText()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">
-                                        Quét lại vào phiếu
+                                        Quét lại (chỉ 4 ĐA)
                                     </button>
                                 </div>
-                                <textarea id="g-scanned-text" rows="4" placeholder="Văn bản quét từ PDF/ảnh đề (hoặc dán nội dung đề để tự tách câu trắc nghiệm 4 ĐA, Đúng/Sai, trả lời ngắn)..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-mono"></textarea>
+                                <textarea id="g-scanned-text" rows="4" placeholder="Văn bản quét từ PDF/ảnh đề (khi quét chỉ tự in các câu trắc nghiệm 4 đáp án chọn 1 đáp án đúng vào phiếu)..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-mono"></textarea>
                             </div>
                         </div>
 
@@ -1136,7 +1136,7 @@
         }
 
         // =========================================================================
-        // ĐỌC FILE PDF & HÌNH ẢNH + QUÉT TỰ ĐỘNG CÂU HỎI VÀO PHIẾU TRẢ LỜI
+        // ĐỌC FILE PDF & HÌNH ẢNH + QUÉT TỰ ĐỘNG CHỈ CÂU TRẮC NGHIỆM 4 ĐÁP ÁN
         // =========================================================================
         async function handleGuestUploadAndScan(e) {
             const files = Array.from(e.target.files || []);
@@ -1168,13 +1168,11 @@
                             const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                             gPages.push({ name: `${file.name} - Trang ${p}`, dataUrl });
 
-                            // Lấy text layer của PDF trước
                             const textContent = await page.getTextContent();
                             const pageText = textContent.items.map(it => it.str).join(' ');
                             if (pageText.trim().length > 20) {
                                 extractedText += `\n--- Trang ${p} ---\n${pageText}`;
                             } else if (window.Tesseract) {
-                                // Nếu PDF dạng ảnh scan không có text layer -> chạy OCR
                                 const ocrRes = await Tesseract.recognize(dataUrl, 'vie+eng');
                                 extractedText += `\n--- Trang ${p} (OCR) ---\n${ocrRes.data?.text || ''}`;
                             }
@@ -1209,44 +1207,41 @@
             document.getElementById('g-scanned-text').value = extractedText.trim();
             renderGuestPageViewer();
 
-            const detected = parseQuestionsFromExamText(extractedText);
-            if (detected.length > 0) {
-                gQuestions = detected;
+            const detectedMcq = parseQuestionsFromExamText(extractedText);
+            if (detectedMcq.length > 0) {
+                gQuestions = detectedMcq;
                 reindexList(gQuestions);
                 renderGuestAnswerSheet();
-                if (statusEl) statusEl.textContent = `Đã quét được ${detected.length} câu vào phiếu trả lời`;
-                showToast(`Đã quét đề và đưa ${detected.length} câu hỏi vào Phiếu trả lời!`, 'success');
+                if (statusEl) statusEl.textContent = `Đã quét ${detectedMcq.length} câu trắc nghiệm 4 ĐA (Đúng/Sai & Trả lời ngắn tự thêm)`;
+                showToast(`Đã quét ${detectedMcq.length} câu trắc nghiệm 4 đáp án vào Phiếu trả lời!`, 'success');
             } else {
-                if (statusEl) statusEl.textContent = `Đã nạp ${gPages.length} trang đề (chưa nhận diện câu tự động, bạn có thể thêm thủ công)`;
-                showToast(`Đã nạp ${gPages.length} trang đề. Bạn có thể bấm "+ Trắc nghiệm 4 ĐA", "+ Đúng / Sai", "+ Trả lời ngắn" để thêm câu.`, 'info');
+                if (statusEl) statusEl.textContent = `Đã nạp ${gPages.length} trang đề (chưa thấy câu 4 ĐA tự động; bạn có thể tự thêm câu)`;
+                showToast(`Đã nạp ${gPages.length} trang đề. Dùng các nút + Trắc nghiệm 4 ĐA / + Đúng / Sai / + Trả lời ngắn để thêm câu.`, 'info');
             }
         }
 
         function rescanFromExtractedText() {
             const txt = document.getElementById('g-scanned-text')?.value || '';
-            const detected = parseQuestionsFromExamText(txt);
-            if (!detected.length) {
-                showToast('Không tìm thấy câu hỏi nào trong nội dung quét.', 'warning');
+            const detectedMcq = parseQuestionsFromExamText(txt);
+            if (!detectedMcq.length) {
+                showToast('Không tìm thấy câu trắc nghiệm 4 đáp án nào trong nội dung quét.', 'warning');
                 return;
             }
-            gQuestions = detected;
+            gQuestions = detectedMcq;
             reindexList(gQuestions);
             renderGuestAnswerSheet();
-            document.getElementById('g-scan-status').textContent = `Đã quét ${detected.length} câu vào phiếu trả lời`;
-            showToast(`Đã cập nhật ${detected.length} câu hỏi vào Phiếu trả lời.`, 'success');
+            document.getElementById('g-scan-status').textContent = `Đã quét ${detectedMcq.length} câu trắc nghiệm 4 ĐA`;
+            showToast(`Đã in ${detectedMcq.length} câu trắc nghiệm 4 đáp án vào Phiếu trả lời.`, 'success');
         }
 
         /**
-         * Phân tích nội dung quét từ đề để tự tách:
-         * - Câu Trắc nghiệm 4 đáp án (mcq)
-         * - Câu Đúng / Sai có các ý a, b, c, d (tf)
-         * - Câu Trả lời ngắn (short)
+         * Chỉ quét và trả về các câu trắc nghiệm 4 đáp án (chọn 1 đáp án đúng A/B/C/D).
+         * Các câu Đúng/Sai và Trả lời ngắn sẽ do AdminServer tự thêm.
          */
         function parseQuestionsFromExamText(rawText) {
             const text = String(rawText || '').replace(/\r/g, '');
             if (!text.trim()) return [];
 
-            // Tìm các vị trí bắt đầu câu: "Câu 1", "Câu 1.", "Câu 1:", "Question 1"
             const matches = [];
             const regex = /(?:^|\n|\s)(?:câu|cau|question)\s*(\d+)\s*[:.)-]?\s*/gi;
             let m;
@@ -1269,53 +1264,30 @@
                 const nextStart = (i + 1 < matches.length) ? matches[i + 1].startIdx : text.length;
                 const block = text.slice(cur.contentStart, nextStart).trim();
 
-                // Kiểm tra câu Đúng / Sai: có ít nhất 2 ý a), b), c), d)
-                const hasTfStatements = /(?:^|\n|\s)[abcd]\s*[).:-]/i.test(block) &&
+                // Bỏ qua nếu là dạng Đúng / Sai (có các ý a, b, c, d) hoặc Trả lời ngắn
+                const isTf = /(?:^|\n|\s)[abcd]\s*[).:-]/i.test(block) &&
                     ((block.match(/(?:^|\n|\s)[abcd]\s*[).:-]/gi) || []).length >= 2);
+                if (isTf) continue;
 
-                if (hasTfStatements) {
-                    const qObj = makeQuestion(cur.num, 'tf');
-                    ['a', 'b', 'c', 'd'].forEach(k => {
-                        const stRegex = new RegExp(`(?:^|\\n|\\s)${k}\\s*[).:-][^\\n]*?(đúng|sai)\\b`, 'i');
-                        const hit = block.match(stRegex);
-                        const stItem = qObj.statements.find(s => s.key === k);
-                        if (hit && stItem) {
-                            stItem.correctAnswer = hit[1].toLowerCase() === 'đúng' ? 'Đúng' : 'Sai';
-                        }
-                    });
-                    results.push(qObj);
-                    continue;
-                }
+                const isShort = /trả\s*lời\s*ngắn|điền\s*số/i.test(block);
+                if (isShort) continue;
 
-                // Kiểm tra câu Trắc nghiệm 4 đáp án: có A, B, C, D
-                const hasFourMcq = /\bA[\s).:-]/i.test(block) && /\bB[\s).:-]/i.test(block) &&
-                    (/\bC[\s).:-]/i.test(block) || /\bD[\s).:-]/i.test(block));
+                // Chỉ nhận diện câu trắc nghiệm 4 đáp án (có A, B, C, D)
+                const hasA = /(?:^|\n|\s)A[\s).:-]/i.test(block);
+                const hasB = /(?:^|\n|\s)B[\s).:-]/i.test(block);
+                const hasC = /(?:^|\n|\s)C[\s).:-]/i.test(block);
+                const hasD = /(?:^|\n|\s)D[\s).:-]/i.test(block);
 
-                if (hasFourMcq) {
+                if (hasA && hasB && hasC && hasD) {
                     const ansMatch = block.match(/(?:đáp\s*án|chon|chọn|key)\s*[:=-]?\s*([ABCD])\b/i);
                     results.push({
                         number: cur.num,
                         type: 'mcq',
                         correctAnswer: ansMatch ? ansMatch[1].toUpperCase() : 'A'
                     });
-                    continue;
                 }
-
-                // Còn lại xếp vào Trả lời ngắn (short) nếu có dấu hiệu trả lời ngắn hoặc không có A/B/C/D
-                if (/trả\s*lời\s*ngắn|điền\s*số|đáp\s*số/i.test(block) || !/\b[ABCD][\s).:-]/i.test(block)) {
-                    const shortAnsMatch = block.match(/(?:đáp\s*án|đáp\s*số|kq|kết\s*quả)\s*[:=-]?\s*([^\n]+)/i);
-                    results.push({
-                        number: cur.num,
-                        type: 'short',
-                        correctAnswer: shortAnsMatch ? shortAnsMatch[1].trim() : ''
-                    });
-                    continue;
-                }
-
-                results.push(makeQuestion(cur.num, 'mcq'));
             }
 
-            // Sắp xếp theo số thứ tự câu và loại bỏ trùng lặp số câu nếu có
             const dedup = new Map();
             results.forEach(q => {
                 if (!dedup.has(q.number)) dedup.set(q.number, q);
@@ -1438,7 +1410,7 @@
             refreshGuestSheetHeader();
 
             if (!gQuestions.length) {
-                wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">Tải file đề PDF/hình ảnh để tự quét câu hỏi hoặc bấm các nút phía trên để thêm câu hỏi vào phiếu trả lời.</div>`;
+                wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">Tải file đề PDF/hình ảnh để tự quét câu trắc nghiệm 4 ĐA hoặc bấm các nút phía trên để tự thêm câu hỏi.</div>`;
                 return;
             }
 

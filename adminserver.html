@@ -265,7 +265,7 @@
                 </div>
             </div>
 
-            <!-- KHU VỰC MỚI: QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (KHÁCH) -->
+            <!-- QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (KHÁCH) -->
             <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div class="flex items-center gap-3">
@@ -1145,6 +1145,170 @@
             );
         }
 
+        function sanitizeFileSlug(name) {
+            return String(name || 'de-thi')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'de-thi';
+        }
+
+        function downloadGuestExamPdf(examId) {
+            const ex = guestExamsMap[examId];
+            if (!ex) {
+                showToast('Không tìm thấy đề thi để xuất PDF!', 'error');
+                return;
+            }
+
+            const pages = Array.isArray(ex.pages) ? ex.pages : [];
+            const questions = Array.isArray(ex.questions) ? ex.questions : [];
+            const pagesHtml = pages.length
+                ? pages.map((p, idx) => `
+                    <div class="page-item">
+                        <div class="page-label">Trang ${idx + 1} / ${pages.length}</div>
+                        <img src="${p.dataUrl}" alt="Trang ${idx + 1}" />
+                    </div>
+                `).join('')
+                : `<p style="color:#64748b;font-size:13px;">Đề thi chưa đính kèm ảnh trang đề gốc (${questions.length} câu hỏi).</p>`;
+
+            const qSummaryHtml = questions.length
+                ? `<div class="q-list">
+                    <h3>Danh sách cấu trúc câu hỏi (${questions.length} câu)</h3>
+                    <ul>
+                        ${questions.map((q, idx) => {
+                            const num = q?.number ?? (idx + 1);
+                            const typeText = q?.type === 'tf'
+                                ? `Đúng/Sai (${(q.statements || []).length} ý)`
+                                : (q?.type === 'short' ? 'Trả lời ngắn' : 'Trắc nghiệm (A, B, C, D)');
+                            return `<li><strong>Câu ${num}:</strong> ${escapeHtml(typeText)}</li>`;
+                        }).join('')}
+                    </ul>
+                   </div>`
+                : '';
+
+            const win = window.open('', '_blank');
+            if (!win) {
+                showToast('Trình duyệt đã chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up để tải PDF!', 'warning');
+                return;
+            }
+
+            win.document.write(`
+                <!DOCTYPE html>
+                <html lang="vi">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Đề thi - ${escapeHtml(ex.title)}</title>
+                    <style>
+                        @page { size: A4; margin: 12mm; }
+                        body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 10px; }
+                        .header { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; }
+                        .header h1 { font-size: 18px; margin: 0 0 6px 0; }
+                        .header p { font-size: 12px; color: #475569; margin: 0; }
+                        .page-item { margin-bottom: 16px; page-break-inside: avoid; }
+                        .page-label { font-size: 11px; font-weight: bold; color: #475569; margin-bottom: 4px; }
+                        .page-item img { width: 100%; max-height: 250mm; object-fit: contain; border: 1px solid #cbd5e1; }
+                        .q-list { margin-top: 14px; page-break-inside: avoid; }
+                        .q-list h3 { font-size: 14px; margin-bottom: 6px; }
+                        .q-list ul { columns: 2; font-size: 12px; padding-left: 18px; margin: 0; }
+                        .q-list li { margin-bottom: 4px; }
+                        @media print { .no-print { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>${escapeHtml(ex.title)}</h1>
+                        <p>Thời gian làm bài: <strong>${escapeHtml(ex.durationMinutes || 45)} phút</strong> • Tổng số câu: <strong>${questions.length}</strong> • Nguồn: Admin Server</p>
+                    </div>
+                    ${pagesHtml}
+                    ${qSummaryHtml}
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.print();
+                            }, 300);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
+            showToast(`Đang mở hộp thoại lưu PDF cho đề "${ex.title}"...`, 'info');
+        }
+
+        function downloadGuestExamAnswerDoc(examId) {
+            const ex = guestExamsMap[examId];
+            if (!ex) {
+                showToast('Không tìm thấy đề thi để xuất đáp án Word!', 'error');
+                return;
+            }
+
+            const questions = Array.isArray(ex.questions) ? ex.questions : [];
+            const rowsHtml = questions.map((q, idx) => {
+                const num = q?.number ?? (idx + 1);
+                if (q?.type === 'tf' && Array.isArray(q.statements) && q.statements.length > 0) {
+                    const stLines = q.statements.map((st, sIdx) => {
+                        const keySuffix = st?.key || String.fromCharCode(97 + sIdx);
+                        const lbl = st?.label || `Ý ${keySuffix})`;
+                        return `<div><strong>${escapeHtml(lbl)}</strong>: ${escapeHtml(st?.correctAnswer || 'Đúng')}</div>`;
+                    }).join('');
+                    return `
+                        <tr>
+                            <td style="border:1px solid #cbd5e1;padding:6px 10px;text-align:center;font-weight:bold;">Câu ${num}</td>
+                            <td style="border:1px solid #cbd5e1;padding:6px 10px;">Đúng / Sai từng ý</td>
+                            <td style="border:1px solid #cbd5e1;padding:6px 10px;">${stLines}</td>
+                        </tr>
+                    `;
+                }
+
+                const typeLabel = q?.type === 'short' ? 'Trả lời ngắn' : 'Trắc nghiệm';
+                return `
+                    <tr>
+                        <td style="border:1px solid #cbd5e1;padding:6px 10px;text-align:center;font-weight:bold;">Câu ${num}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px 10px;">${typeLabel}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px 10px;font-weight:bold;">${escapeHtml(q?.correctAnswer || '')}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const docHtml = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Đáp án - ${escapeHtml(ex.title)}</title>
+                </head>
+                <body style="font-family: 'Times New Roman', serif; color: #0f172a;">
+                    <h2 style="margin-bottom:4px;">ĐÁP ÁN CHI TIẾT: ${escapeHtml(ex.title)}</h2>
+                    <p style="margin-top:0;color:#475569;font-size:13px;">Thời gian: ${escapeHtml(ex.durationMinutes || 45)} phút • Số câu: ${questions.length}</p>
+                    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                        <thead>
+                            <tr style="background:#f1f5f9;">
+                                <th style="border:1px solid #cbd5e1;padding:7px 10px;width:100px;">Câu hỏi</th>
+                                <th style="border:1px solid #cbd5e1;padding:7px 10px;width:160px;">Dạng câu hỏi</th>
+                                <th style="border:1px solid #cbd5e1;padding:7px 10px;">Đáp án đúng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml || `<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:10px;text-align:center;">Chưa có câu hỏi/đáp án.</td></tr>`}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Dap_an_${sanitizeFileSlug(ex.title)}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Đã tải file Word đáp án cho đề "${ex.title}"!`, 'success');
+        }
+
         function checkGuestExamCurrentlyAllowed(ex, nowTs = Date.now()) {
             const allowFlag = (ex.allowGuestDo !== undefined) ? Boolean(ex.allowGuestDo) : !ex.isLocked;
             if (!allowFlag || ex.isLocked) return { allowed: false, label: 'Không cho phép làm' };
@@ -1196,6 +1360,12 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                            <button type="button" onclick="downloadGuestExamPdf('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">
+                                Tải PDF đề
+                            </button>
+                            <button type="button" onclick="downloadGuestExamAnswerDoc('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100">
+                                Tải Word đáp án
+                            </button>
                             <button type="button" onclick="toggleGuestExamPermission('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${status.allowed ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
                                 ${status.allowed ? 'Khóa làm' : 'Cho phép làm'}
                             </button>

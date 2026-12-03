@@ -265,7 +265,7 @@
                 </div>
             </div>
 
-            <!-- QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (KHÁCH) -->
+            <!-- QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (LOGIC CHUẨN ADMIN) -->
             <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div class="flex items-center gap-3">
@@ -274,26 +274,26 @@
                         </div>
                         <div>
                             <h2 class="text-lg font-bold text-slate-900">Quản lý Đề & Đáp án cho Tài khoản Không đăng nhập</h2>
-                            <p class="text-xs text-slate-500">Học sinh không đăng nhập sẽ thấy tất cả đề tại đây, nhưng chỉ được phép làm các đề đang bật cho phép làm.</p>
+                            <p class="text-xs text-slate-500">Học sinh không đăng nhập thấy tất cả đề tại đây nhưng chỉ làm được đề đang bật cho phép làm.</p>
                         </div>
                     </div>
                     <button type="button" onclick="resetGuestExamForm()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-                        + Tạo đề khách mới
+                        + Tạo đề mới
                     </button>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <!-- Form Thêm / Sửa đề & đáp án cho khách -->
+                    <!-- Form Thêm / Sửa đề & đáp án -->
                     <form onsubmit="handleSaveGuestExam(event)" class="lg:col-span-6 space-y-4 bg-slate-50/70 border border-slate-200 rounded-2xl p-5">
                         <input type="hidden" id="guest-exam-edit-id">
                         <div class="flex items-center justify-between">
-                            <h3 id="guest-exam-form-title" class="font-bold text-slate-900 text-sm">Thêm đề thi & đáp án (Chế độ không đăng nhập)</h3>
+                            <h3 id="guest-exam-form-title" class="font-bold text-slate-900 text-sm">Tạo đề thi & cấu hình đáp án</h3>
                             <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">Admin Server</span>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tên đề thi</label>
-                            <input type="text" id="guest-exam-title" required placeholder="VD: Đề kiểm tra 15 phút - Chế độ khách" class="w-full bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tiêu đề đề thi</label>
+                            <input type="text" id="guest-exam-title" required placeholder="VD: Đề kiểm tra giữa kỳ - Chế độ khách" class="w-full bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm">
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -336,33 +336,33 @@
                         <!-- Ảnh trang đề gốc -->
                         <div class="space-y-2">
                             <div class="flex items-center justify-between">
-                                <label class="block text-xs font-bold uppercase text-slate-500">Ảnh trang đề gốc (có thể chọn nhiều ảnh)</label>
+                                <label class="block text-xs font-bold uppercase text-slate-500">Ảnh trang đề gốc (nhiều ảnh)</label>
                                 <span id="guest-pages-count" class="text-[11px] font-semibold text-indigo-700">0 trang</span>
                             </div>
                             <input type="file" id="guest-exam-pages-input" accept="image/*" multiple onchange="handleGuestPagesUpload(event)" class="w-full text-xs bg-white border border-slate-300 rounded-xl p-2">
                             <div id="guest-pages-preview" class="flex flex-wrap gap-2"></div>
                         </div>
 
-                        <!-- Danh sách câu hỏi & đáp án -->
+                        <!-- Khởi tạo nhanh số câu & đáp án -->
                         <div class="space-y-2.5 pt-2 border-t border-slate-200">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <label class="block text-xs font-bold uppercase text-slate-500">Câu hỏi & Đáp án đúng</label>
-                                <div class="flex items-center gap-1.5">
+                                <label class="block text-xs font-bold uppercase text-slate-500">Danh sách câu hỏi & Đáp án chuẩn</label>
+                                <div class="flex items-center gap-1.5 flex-wrap">
                                     <button type="button" onclick="addGuestQuestion('mcq')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">+ Trắc nghiệm</button>
                                     <button type="button" onclick="addGuestQuestion('tf')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold">+ Đúng/Sai</button>
                                     <button type="button" onclick="addGuestQuestion('short')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">+ Trả lời ngắn</button>
                                 </div>
                             </div>
-                            <div id="guest-questions-builder" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+                            <div id="guest-questions-builder" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
                         </div>
 
                         <div class="pt-2 flex items-center justify-end gap-2">
-                            <button type="button" onclick="resetGuestExamForm()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Làm mới form</button>
-                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">Lưu đề & đáp án cho khách</button>
+                            <button type="button" onclick="resetGuestExamForm()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Làm mới</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">Lưu đề & đáp án</button>
                         </div>
                     </form>
 
-                    <!-- Danh sách đề khách đã đăng -->
+                    <!-- Danh sách đề khách đã lưu -->
                     <div class="lg:col-span-6 space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-slate-900 text-sm">Danh sách đề dành cho tài khoản không đăng nhập (<span id="guest-exams-total-count">0</span>)</h3>
@@ -406,7 +406,6 @@
         let realtimeListenersAttached = false;
         let staleCheckTimer = null;
 
-        // State form quản lý đề khách của Admin Server
         let guestDraftPages = [];
         let guestDraftQuestions = [];
 
@@ -829,7 +828,7 @@
         }
 
         // =========================================================================
-        // QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (ADMIN SERVER)
+        // LOGIC THÊM ĐỀ & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (THEO CHUẨN ADMIN)
         // =========================================================================
         function toggleGuestScheduleFields() {
             const mode = document.getElementById('guest-exam-schedule-mode')?.value || 'always';
@@ -845,9 +844,42 @@
             return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
+        function buildDefaultQuestion(number, type = 'mcq') {
+            if (type === 'tf') {
+                return {
+                    number,
+                    type: 'tf',
+                    statements: [
+                        { key: 'a', label: 'Ý a)', correctAnswer: 'Đúng' },
+                        { key: 'b', label: 'Ý b)', correctAnswer: 'Sai' },
+                        { key: 'c', label: 'Ý c)', correctAnswer: 'Đúng' },
+                        { key: 'd', label: 'Ý d)', correctAnswer: 'Sai' }
+                    ]
+                };
+            }
+            if (type === 'short') {
+                return {
+                    number,
+                    type: 'short',
+                    correctAnswer: ''
+                };
+            }
+            return {
+                number,
+                type: 'mcq',
+                correctAnswer: 'A'
+            };
+        }
+
+        function reindexGuestQuestions() {
+            guestDraftQuestions.forEach((q, idx) => {
+                q.number = idx + 1;
+            });
+        }
+
         function resetGuestExamForm() {
             document.getElementById('guest-exam-edit-id').value = '';
-            document.getElementById('guest-exam-form-title').textContent = 'Thêm đề thi & đáp án (Chế độ không đăng nhập)';
+            document.getElementById('guest-exam-form-title').textContent = 'Tạo đề thi & cấu hình đáp án';
             document.getElementById('guest-exam-title').value = '';
             document.getElementById('guest-exam-duration').value = '45';
             document.getElementById('guest-exam-schedule-mode').value = 'always';
@@ -858,9 +890,7 @@
             const fileInput = document.getElementById('guest-exam-pages-input');
             if (fileInput) fileInput.value = '';
             guestDraftPages = [];
-            guestDraftQuestions = [
-                { number: 1, type: 'mcq', correctAnswer: 'A' }
-            ];
+            guestDraftQuestions = [buildDefaultQuestion(1, 'mcq')];
             toggleGuestScheduleFields();
             renderGuestPagesPreview();
             renderGuestQuestionsBuilder();
@@ -907,37 +937,21 @@
         }
 
         function addGuestQuestion(type = 'mcq') {
-            const nextNum = guestDraftQuestions.length + 1;
-            if (type === 'tf') {
-                guestDraftQuestions.push({
-                    number: nextNum,
-                    type: 'tf',
-                    statements: [
-                        { key: 'a', label: 'Ý a)', correctAnswer: 'Đúng' },
-                        { key: 'b', label: 'Ý b)', correctAnswer: 'Sai' },
-                        { key: 'c', label: 'Ý c)', correctAnswer: 'Đúng' },
-                        { key: 'd', label: 'Ý d)', correctAnswer: 'Sai' }
-                    ]
-                });
-            } else if (type === 'short') {
-                guestDraftQuestions.push({
-                    number: nextNum,
-                    type: 'short',
-                    correctAnswer: ''
-                });
-            } else {
-                guestDraftQuestions.push({
-                    number: nextNum,
-                    type: 'mcq',
-                    correctAnswer: 'A'
-                });
-            }
+            guestDraftQuestions.push(buildDefaultQuestion(guestDraftQuestions.length + 1, type));
+            reindexGuestQuestions();
+            renderGuestQuestionsBuilder();
+        }
+
+        function changeGuestQuestionType(qIdx, newType) {
+            const prevNum = qIdx + 1;
+            guestDraftQuestions[qIdx] = buildDefaultQuestion(prevNum, newType);
+            reindexGuestQuestions();
             renderGuestQuestionsBuilder();
         }
 
         function removeGuestQuestion(qIdx) {
             guestDraftQuestions.splice(qIdx, 1);
-            guestDraftQuestions.forEach((q, idx) => { q.number = idx + 1; });
+            reindexGuestQuestions();
             renderGuestQuestionsBuilder();
         }
 
@@ -969,12 +983,23 @@
             }
 
             wrap.innerHTML = guestDraftQuestions.map((q, qIdx) => {
-                const qNum = q.number ?? (qIdx + 1);
+                const qNum = qIdx + 1;
+                const typeSelect = `
+                    <select onchange="changeGuestQuestionType(${qIdx}, this.value)" class="bg-slate-100 border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-700">
+                        <option value="mcq" ${q.type === 'mcq' ? 'selected' : ''}>Trắc nghiệm</option>
+                        <option value="tf" ${q.type === 'tf' ? 'selected' : ''}>Đúng/Sai từng ý</option>
+                        <option value="short" ${q.type === 'short' ? 'selected' : ''}>Trả lời ngắn</option>
+                    </select>
+                `;
+
                 if (q.type === 'tf') {
                     return `
                         <div class="p-3 rounded-xl bg-white border border-purple-200 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-purple-900">Câu ${qNum} • Đúng/Sai từng ý</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-purple-900">Câu ${qNum}</span>
+                                    ${typeSelect}
+                                </div>
                                 <button type="button" onclick="removeGuestQuestion(${qIdx})" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
                             </div>
                             <div class="grid grid-cols-2 gap-1.5">
@@ -995,10 +1020,10 @@
 
                 if (q.type === 'short') {
                     return `
-                        <div class="p-3 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2">
+                        <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-slate-900">Câu ${qNum}</span>
-                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Trả lời ngắn</span>
+                                ${typeSelect}
                             </div>
                             <div class="flex items-center gap-2">
                                 <input type="text" value="${escapeHtml(q.correctAnswer || '')}" oninput="setGuestQuestionShortAns(${qIdx}, this.value)" placeholder="Đáp án đúng..." class="w-36 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold">
@@ -1009,8 +1034,11 @@
                 }
 
                 return `
-                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-900">Câu ${qNum} • Trắc nghiệm</span>
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-900">Câu ${qNum}</span>
+                            ${typeSelect}
+                        </div>
                         <div class="flex items-center gap-1.5">
                             ${['A', 'B', 'C', 'D'].map(opt => `
                                 <button type="button" onclick="setGuestQuestionMcqAns(${qIdx}, '${opt}')" class="w-7 h-7 rounded-lg text-xs font-bold border ${q.correctAnswer === opt ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-300'}">${opt}</button>
@@ -1069,11 +1097,11 @@
 
             try {
                 await rtdb.ref(`guestExams/${examId}`).set(payload);
-                showToast(editId ? `Đã cập nhật đề khách "${title}".` : `Đã đăng đề khách "${title}" lên hệ thống.`, 'success');
+                showToast(editId ? `Đã cập nhật đề "${title}".` : `Đã lưu đề & đáp án "${title}".`, 'success');
                 resetGuestExamForm();
             } catch (err) {
                 console.error(err);
-                showToast('Lỗi lưu đề khách lên Firebase Realtime Database!', 'error');
+                showToast('Lỗi lưu đề lên Firebase Realtime Database!', 'error');
             }
         }
 
@@ -1094,7 +1122,9 @@
             document.getElementById('guest-exam-allow-do').checked = isAllowed;
 
             guestDraftPages = Array.isArray(ex.pages) ? ex.pages.map(p => ({ ...p })) : [];
-            guestDraftQuestions = Array.isArray(ex.questions) ? JSON.parse(JSON.stringify(ex.questions)) : [];
+            guestDraftQuestions = Array.isArray(ex.questions)
+                ? JSON.parse(JSON.stringify(ex.questions)).map((q, idx) => ({ ...q, number: idx + 1 }))
+                : [];
 
             toggleGuestScheduleFields();
             renderGuestPagesPreview();
@@ -1114,8 +1144,8 @@
                 });
                 showToast(
                     nextAllowed
-                        ? `Đã CHO PHÉP làm đề "${ex.title}" cho tài khoản không đăng nhập.`
-                        : `Đã TẠM KHÓA quyền làm đề "${ex.title}" cho tài khoản không đăng nhập.`,
+                        ? `Đã CHO PHÉP làm đề "${ex.title}".`
+                        : `Đã KHÓA quyền làm đề "${ex.title}".`,
                     nextAllowed ? 'success' : 'warning'
                 );
             } catch (err) {
@@ -1128,7 +1158,7 @@
             const ex = guestExamsMap[examId];
             if (!ex) return;
             showCustomConfirm(
-                'Xóa đề thi khách',
+                'Xóa đề thi',
                 `Bạn có chắc muốn xóa đề "${ex.title}" khỏi danh sách đề của Admin Server?`,
                 async () => {
                     try {
@@ -1139,7 +1169,7 @@
                         showToast(`Đã xóa đề "${ex.title}".`, 'info');
                     } catch (err) {
                         console.error(err);
-                        showToast('Lỗi khi xóa đề khách!', 'error');
+                        showToast('Lỗi khi xóa đề!', 'error');
                     }
                 }
             );

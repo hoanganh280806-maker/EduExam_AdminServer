@@ -158,6 +158,51 @@
                     </div>
                 </div>
 
+                <!-- Phân loại đề khách trong modal sửa -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Cấp / Khối</label>
+                        <select id="modal-guest-level" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            <option value="THCS 6–9">THCS 6–9</option>
+                            <option value="THPT 10–12">THPT 10–12</option>
+                            <option value="Ôn thi vào 10">Ôn thi vào 10</option>
+                            <option value="Ôn thi THPT Quốc Gia">Ôn thi THPT Quốc Gia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Môn học</label>
+                        <select id="modal-guest-subject" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            <option value="Toán">Toán</option>
+                            <option value="Ngữ văn">Ngữ văn</option>
+                            <option value="Tiếng Anh">Tiếng Anh</option>
+                            <option value="Vật lí">Vật lí</option>
+                            <option value="Hóa học">Hóa học</option>
+                            <option value="Sinh học">Sinh học</option>
+                            <option value="Lịch sử">Lịch sử</option>
+                            <option value="Địa lí">Địa lí</option>
+                            <option value="GDKT & Pháp luật">GDKT & Pháp luật</option>
+                            <option value="Tin học">Tin học</option>
+                            <option value="Công nghệ">Công nghệ</option>
+                            <option value="Tổng hợp">Tổng hợp</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hình thức</label>
+                        <select id="modal-guest-mode" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            <option value="Đề thi">Đề thi</option>
+                            <option value="Luyện tập">Luyện tập</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mức độ</label>
+                        <select id="modal-guest-difficulty" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            <option value="Dễ">Dễ</option>
+                            <option value="Trung bình">Trung bình</option>
+                            <option value="Nâng cao">Nâng cao</option>
+                        </select>
+                    </div>
+                </div>
+
                 <!-- Chỉnh sửa trang đề gốc (xem / thêm / xóa trang) -->
                 <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -466,6 +511,51 @@
                         </div>
                     </div>
 
+                    <!-- Phân loại đề khách: Cấp/Khối | Môn học | Hình thức | Mức độ -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">CẤP / KHỐI</label>
+                            <select id="g-level" class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                                <option value="THCS 6–9">THCS 6–9</option>
+                                <option value="THPT 10–12">THPT 10–12</option>
+                                <option value="Ôn thi vào 10">Ôn thi vào 10</option>
+                                <option value="Ôn thi THPT Quốc Gia">Ôn thi THPT Quốc Gia</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">MÔN HỌC</label>
+                            <select id="g-subject" class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                                <option value="Toán">Toán</option>
+                                <option value="Ngữ văn">Ngữ văn</option>
+                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                <option value="Vật lí">Vật lí</option>
+                                <option value="Hóa học">Hóa học</option>
+                                <option value="Sinh học">Sinh học</option>
+                                <option value="Lịch sử">Lịch sử</option>
+                                <option value="Địa lí">Địa lí</option>
+                                <option value="GDKT & Pháp luật">GDKT & Pháp luật</option>
+                                <option value="Tin học">Tin học</option>
+                                <option value="Công nghệ">Công nghệ</option>
+                                <option value="Tổng hợp">Tổng hợp</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">HÌNH THỨC</label>
+                            <select id="g-mode" class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                                <option value="Đề thi">Đề thi</option>
+                                <option value="Luyện tập">Luyện tập</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">MỨC ĐỘ</label>
+                            <select id="g-difficulty" class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                                <option value="Dễ">Dễ</option>
+                                <option value="Trung bình">Trung bình</option>
+                                <option value="Nâng cao">Nâng cao</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Cài thời gian mở đề -->
                     <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -595,6 +685,44 @@
                             + Tải đề mới
                         </button>
                     </div>
+
+                    <!-- Bộ lọc phân loại đề khách -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <select id="g-filter-level" onchange="renderGuestWarehouse()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            <option value="">Tất cả Cấp / Khối</option>
+                            <option value="THCS 6–9">THCS 6–9</option>
+                            <option value="THPT 10–12">THPT 10–12</option>
+                            <option value="Ôn thi vào 10">Ôn thi vào 10</option>
+                            <option value="Ôn thi THPT Quốc Gia">Ôn thi THPT Quốc Gia</option>
+                        </select>
+                        <select id="g-filter-subject" onchange="renderGuestWarehouse()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            <option value="">Tất cả Môn học</option>
+                            <option value="Toán">Toán</option>
+                            <option value="Ngữ văn">Ngữ văn</option>
+                            <option value="Tiếng Anh">Tiếng Anh</option>
+                            <option value="Vật lí">Vật lí</option>
+                            <option value="Hóa học">Hóa học</option>
+                            <option value="Sinh học">Sinh học</option>
+                            <option value="Lịch sử">Lịch sử</option>
+                            <option value="Địa lí">Địa lí</option>
+                            <option value="GDKT & Pháp luật">GDKT & Pháp luật</option>
+                            <option value="Tin học">Tin học</option>
+                            <option value="Công nghệ">Công nghệ</option>
+                            <option value="Tổng hợp">Tổng hợp</option>
+                        </select>
+                        <select id="g-filter-mode" onchange="renderGuestWarehouse()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            <option value="">Tất cả Hình thức</option>
+                            <option value="Đề thi">Đề thi</option>
+                            <option value="Luyện tập">Luyện tập</option>
+                        </select>
+                        <select id="g-filter-difficulty" onchange="renderGuestWarehouse()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                            <option value="">Tất cả Mức độ</option>
+                            <option value="Dễ">Dễ</option>
+                            <option value="Trung bình">Trung bình</option>
+                            <option value="Nâng cao">Nâng cao</option>
+                        </select>
+                    </div>
+
                     <div id="g-warehouse-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </div>
             </section>
@@ -1005,6 +1133,12 @@
                             const examCount = examsList.filter(e => String(e?.adminPrivateId || '').toUpperCase() === pidUpper).length;
                             const stuCount = studentsList.filter(s => String(s?.adminPrivateId || '').toUpperCase() === pidUpper).length;
                             const subCount = submissionsList.filter(s => String(s?.adminPrivateId || '').toUpperCase() === pidUpper).length;
+                            const safeCopyPayload = escapeHtml(JSON.stringify({
+                                user: acc.user,
+                                pass: acc.pass,
+                                privateId: pidUpper,
+                                recoveryPin: acc.recoveryPin || '1234'
+                            }));
 
                             return `
                                 <tr class="hover:bg-slate-50/80 transition">
@@ -1037,12 +1171,7 @@
                                             : `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold">Đang hoạt động</span>`}
                                     </td>
                                     <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
-                                        <button onclick='copyAdminCredentials(${JSON.stringify({
-                                            user: acc.user,
-                                            pass: acc.pass,
-                                            privateId: pidUpper,
-                                            recoveryPin: acc.recoveryPin || '1234'
-                                        })})' class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition">
+                                        <button onclick='copyAdminCredentials(${safeCopyPayload})' class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition">
                                             Copy
                                         </button>
                                         <button onclick="openEditAdminModal('${escapeHtml(acc.user)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold transition">
@@ -1118,6 +1247,10 @@
             document.getElementById('g-duration').value = '45';
             document.getElementById('g-allow-guest').checked = true;
             document.getElementById('g-lock-now').checked = false;
+            if (document.getElementById('g-level')) document.getElementById('g-level').value = 'THPT 10–12';
+            if (document.getElementById('g-subject')) document.getElementById('g-subject').value = 'Toán';
+            if (document.getElementById('g-mode')) document.getElementById('g-mode').value = 'Đề thi';
+            if (document.getElementById('g-difficulty')) document.getElementById('g-difficulty').value = 'Trung bình';
             document.getElementById('g-schedule-mode').value = 'always';
             document.getElementById('g-window-mins').value = '60';
             document.getElementById('g-open-at').value = '';
@@ -1586,6 +1719,10 @@
             const durationMinutes = Math.max(1, parseInt(document.getElementById('g-duration').value, 10) || 45);
             const allowGuestDo = Boolean(document.getElementById('g-allow-guest').checked);
             const lockNow = Boolean(document.getElementById('g-lock-now').checked);
+            const level = document.getElementById('g-level')?.value || 'THPT 10–12';
+            const subject = document.getElementById('g-subject')?.value || 'Toán';
+            const mode = document.getElementById('g-mode')?.value || 'Đề thi';
+            const difficulty = document.getElementById('g-difficulty')?.value || 'Trung bình';
             const scheduleMode = document.getElementById('g-schedule-mode').value || 'always';
             const windowDurationMinutes = Math.max(1, parseInt(document.getElementById('g-window-mins').value, 10) || 60);
             const openRaw = document.getElementById('g-open-at').value;
@@ -1601,6 +1738,10 @@
                 id: examId,
                 title,
                 durationMinutes,
+                level,
+                subject,
+                mode,
+                difficulty,
                 scheduleMode,
                 windowDurationMinutes,
                 windowStartedAtTs: nowTs,
@@ -1658,14 +1799,27 @@
         }
 
         function renderGuestWarehouse() {
-            const list = Object.values(guestExamsMap || {}).filter(Boolean).sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+            const fLevel = document.getElementById('g-filter-level')?.value || '';
+            const fSubject = document.getElementById('g-filter-subject')?.value || '';
+            const fMode = document.getElementById('g-filter-mode')?.value || '';
+            const fDiff = document.getElementById('g-filter-difficulty')?.value || '';
+
+            const allList = Object.values(guestExamsMap || {}).filter(Boolean).sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+            const list = allList.filter(ex => {
+                if (fLevel && (ex.level || 'THPT 10–12') !== fLevel) return false;
+                if (fSubject && (ex.subject || 'Toán') !== fSubject) return false;
+                if (fMode && (ex.mode || 'Đề thi') !== fMode) return false;
+                if (fDiff && (ex.difficulty || 'Trung bình') !== fDiff) return false;
+                return true;
+            });
+
             const countEl = document.getElementById('guest-warehouse-count');
             const grid = document.getElementById('g-warehouse-grid');
             if (countEl) countEl.textContent = list.length;
             if (!grid) return;
 
             if (!list.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Kho đề khách hiện chưa có đề thi nào.</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Kho đề khách hiện chưa có đề thi phù hợp.</div>`;
                 return;
             }
 
@@ -1693,7 +1847,13 @@
                             </div>
                             <div class="p-4">
                                 <div class="font-bold text-slate-900 text-sm truncate" title="${escapeHtml(ex.title)}">${escapeHtml(ex.title)}</div>
-                                <div class="text-xs text-slate-500 mt-1">
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(ex.level || 'THPT 10–12')}</span>
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtml(ex.subject || 'Toán')}</span>
+                                    <span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 text-[10px] font-bold">${escapeHtml(ex.mode || 'Đề thi')}</span>
+                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold">${escapeHtml(ex.difficulty || 'Trung bình')}</span>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-1.5">
                                     ${qCount} câu • ${ex.durationMinutes || 45} phút • ${escapeHtml(ex.createdAt || '')}
                                 </div>
                             </div>
@@ -1866,6 +2026,10 @@
             document.getElementById('modal-guest-exam-id').value = ex.id;
             document.getElementById('modal-guest-exam-title').value = ex.title || '';
             document.getElementById('modal-guest-exam-duration').value = ex.durationMinutes || 45;
+            if (document.getElementById('modal-guest-level')) document.getElementById('modal-guest-level').value = ex.level || 'THPT 10–12';
+            if (document.getElementById('modal-guest-subject')) document.getElementById('modal-guest-subject').value = ex.subject || 'Toán';
+            if (document.getElementById('modal-guest-mode')) document.getElementById('modal-guest-mode').value = ex.mode || 'Đề thi';
+            if (document.getElementById('modal-guest-difficulty')) document.getElementById('modal-guest-difficulty').value = ex.difficulty || 'Trung bình';
             document.getElementById('modal-guest-allow-do').checked = (ex.allowGuestDo !== undefined) ? Boolean(ex.allowGuestDo) : true;
             document.getElementById('modal-guest-is-locked').checked = Boolean(ex.isLocked);
             document.getElementById('modal-docx-filename').textContent = 'Chưa chọn file Word mới.';
@@ -2148,6 +2312,10 @@
 
             const title = document.getElementById('modal-guest-exam-title').value.trim() || ex.title;
             const durationMinutes = Math.max(1, parseInt(document.getElementById('modal-guest-exam-duration').value, 10) || 45);
+            const level = document.getElementById('modal-guest-level')?.value || ex.level || 'THPT 10–12';
+            const subject = document.getElementById('modal-guest-subject')?.value || ex.subject || 'Toán';
+            const mode = document.getElementById('modal-guest-mode')?.value || ex.mode || 'Đề thi';
+            const difficulty = document.getElementById('modal-guest-difficulty')?.value || ex.difficulty || 'Trung bình';
             const allowGuestDo = Boolean(document.getElementById('modal-guest-allow-do').checked);
             const isLocked = Boolean(document.getElementById('modal-guest-is-locked').checked);
             const normalizedQuestions = modalQuestions.map((q, idx) => ({ ...q, number: idx + 1 }));
@@ -2156,6 +2324,10 @@
                 await rtdb.ref(`guestExams/${examId}`).update({
                     title,
                     durationMinutes,
+                    level,
+                    subject,
+                    mode,
+                    difficulty,
                     allowGuestDo,
                     allowGuest: allowGuestDo,
                     isLocked,

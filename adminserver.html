@@ -331,7 +331,7 @@
                             <h1 class="font-bold text-white text-lg leading-tight">EduExam Visual 2025</h1>
                             <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase">Admin Server</span>
                         </div>
-                        <p class="text-xs text-slate-400 hidden sm:block">Firebase Realtime • Cấp tài khoản Admin • Giám sát trạng thái • Đề & Đáp án Khách</p>
+                        <p class="text-xs text-slate-400 hidden sm:block">Firebase Realtime • Cấp tài khoản Admin • Giám sát trạng thái • Đề & Đáp án Khách • Video dạy học</p>
                     </div>
                 </div>
 
@@ -464,6 +464,157 @@
                     <div id="server-admins-table-wrap" class="mt-4 overflow-x-auto"></div>
                 </div>
             </div>
+
+            <!-- =====================================================================
+                 VIDEO DẠY HỌC (LOGIC PHÂN LOẠI & XUẤT BẢN Y HỆT CODE ADMIN — CHỈ DÁN LINK)
+                 ===================================================================== -->
+            <section id="server-videos-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold">VIDEO DẠY HỌC (<span id="srv-badge-videos-count">0</span>)</span>
+                            <h2 class="text-lg font-bold text-slate-900">Thêm & Quản Lý Video Dạy Học</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Phân loại Cấp/Lớp • Môn học • Đề thi / Luyện tập • Mức độ giống hệt trang Admin. Chỉ hỗ trợ dán link video (YouTube hoặc link video trực tiếp).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- PHÂN LOẠI VIDEO THEO LỚP / MÔN / DẠNG / ĐỘ KHÓ & ÔN THI LỚN -->
+                <div class="p-4 rounded-2xl bg-indigo-50/45 border border-indigo-200/90 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i data-lucide="folder-tree" class="w-4 h-4 text-indigo-600"></i>
+                                <span>Phân loại Video: Lớp / Cấp • Môn học • Đề thi / Luyện tập • Mức độ</span>
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-0.5">Chọn phân loại rõ ràng để học sinh tìm đúng video theo lớp, môn, dạng bài hoặc mục ôn thi lớn.</p>
+                        </div>
+                        <span id="srv-video-category-preview" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">THCS • Lớp 6 • Toán • Đề thi • Dễ</span>
+                    </div>
+
+                    <!-- Mục lớn nổi bật bên cạnh phân loại lớp/môn -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="srv-vid-track-btn-thptqg" onclick="selectSrvSpecialVideoTrack('Ôn thi THPT Quốc Gia')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 text-left transition flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase text-amber-700">Mục ôn thi lớn</div>
+                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">Ôn thi THPT Quốc Gia</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">THPT / 12</span>
+                        </button>
+
+                        <button type="button" id="srv-vid-track-btn-vao10" onclick="selectSrvSpecialVideoTrack('Ôn thi vào 10')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase text-emerald-700">Mục ôn thi lớn</div>
+                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">Ôn thi vào 10</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">THCS / 9</span>
+                        </button>
+                    </div>
+
+                    <!-- Các bước chọn: Lớp -> Môn -> Đề thi / Luyện tập -> Dễ / Trung bình / Nâng cao -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">1. Chọn Cấp & Lớp</label>
+                            <select id="srv-video-grade-select" onchange="handleSrvVideoCategoryHierarchyChange('grade')" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                                <optgroup label="THCS (Lớp 6 - 9)">
+                                    <option value="Lớp 6" data-level="THCS">THCS — Lớp 6</option>
+                                    <option value="Lớp 7" data-level="THCS">THCS — Lớp 7</option>
+                                    <option value="Lớp 8" data-level="THCS">THCS — Lớp 8</option>
+                                    <option value="Lớp 9" data-level="THCS">THCS — Lớp 9</option>
+                                </optgroup>
+                                <optgroup label="THPT (Lớp 10 - 12)">
+                                    <option value="Lớp 10" data-level="THPT">THPT — Lớp 10</option>
+                                    <option value="Lớp 11" data-level="THPT">THPT — Lớp 11</option>
+                                    <option value="Lớp 12" data-level="THPT">THPT — Lớp 12</option>
+                                </optgroup>
+                                <optgroup label="Mục ôn thi chuyên biệt">
+                                    <option value="Ôn thi vào 10" data-level="Ôn thi vào 10">Ôn thi vào 10</option>
+                                    <option value="Ôn thi THPT Quốc Gia" data-level="Ôn thi THPT Quốc Gia">Ôn thi THPT Quốc Gia</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">2. Chọn Môn học</label>
+                            <select id="srv-video-subject-select" onchange="handleSrvVideoCategoryHierarchyChange('subject')" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500"></select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">3. Chọn Đề thi hoặc Luyện tập</label>
+                            <select id="srv-video-exam-mode-select" onchange="handleSrvVideoCategoryHierarchyChange('mode')" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                                <option value="Đề thi">Đề thi</option>
+                                <option value="Luyện tập">Luyện tập</option>
+                            </select>
+                        </div>
+
+                        <div id="srv-video-difficulty-wrap">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">4. Cấp độ</label>
+                            <select id="srv-video-difficulty-select" onchange="handleSrvVideoCategoryHierarchyChange('difficulty')" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-indigo-900 focus:outline-none focus:border-indigo-500">
+                                <option value="Dễ">Dễ</option>
+                                <option value="Trung bình">Trung bình</option>
+                                <option value="Nâng cao">Nâng cao</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin & Nguồn Video -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tên bài giảng / Video <span class="text-rose-500">*</span></label>
+                            <input type="text" id="srv-video-title-input" placeholder="Ví dụ: Chữa chi tiết Đề Giữa Kỳ 1 Toán 12 - Phần Hàm số" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Link video (YouTube hoặc link video trực tiếp) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="srv-video-url-input" oninput="handleSrvVideoUrlPreview()" placeholder="https://www.youtube.com/watch?v=... hoặc https://.../bai-giang.mp4" class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Mô tả / Ghi chú bài giảng</label>
+                            <textarea id="srv-video-desc-input" rows="3" placeholder="Tóm tắt nội dung bài giảng, mốc thời gian các câu chữa..." class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-end gap-3">
+                            <button type="button" onclick="clearSrvTeachingVideoDraft()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                Làm mới form
+                            </button>
+                            <button type="button" onclick="saveAndPublishSrvTeachingVideo()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-2">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                                <span>Lưu & Xuất bản Video</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Xem trước video -->
+                    <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase text-slate-600 flex items-center gap-1.5">
+                                <i data-lucide="play-circle" class="w-4 h-4 text-indigo-600"></i>
+                                <span>Xem trước Video dạy học</span>
+                            </h4>
+                            <button type="button" id="srv-clear-video-source-btn" onclick="clearSrvSelectedVideoSource()" class="hidden text-xs font-bold text-rose-600 hover:underline">Xóa link video</button>
+                        </div>
+                        <div id="srv-video-preview-container" class="aspect-video w-full rounded-xl bg-slate-900 overflow-hidden flex items-center justify-center text-slate-400 text-xs px-4 text-center">
+                            Dán link YouTube hoặc link video để xem trước tại đây.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách Video đã xuất bản -->
+                <div class="pt-5 border-t border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Kho Video dạy học đã xuất bản</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Đồng bộ realtime qua Firebase Realtime Database.</p>
+                        </div>
+                    </div>
+                    <div id="srv-videos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                </div>
+            </section>
 
             <!-- =====================================================================
                  QUẢN LÝ ĐỀ THI & ĐÁP ÁN CHO TÀI KHOẢN KHÔNG ĐĂNG NHẬP (KHÁCH)
@@ -772,6 +923,7 @@
         let examsMap = {};
         let submissionsMap = {};
         let guestExamsMap = {};
+        let videosMap = {};
         let realtimeListenersAttached = false;
         let staleCheckTimer = null;
 
@@ -783,6 +935,271 @@
         // State modal sửa đề & đáp án khách
         let modalPages = [];
         let modalQuestions = [];
+
+        // =========================================================================
+        // LOGIC VIDEO DẠY HỌC (Y HỆT LOGIC PHÂN LOẠI & XUẤT BẢN NHƯ ĐỀ THI — CHỈ DÁN LINK)
+        // =========================================================================
+        const SRV_SUBJECTS_BY_GRADE_GROUP = {
+            THCS: ['Ngữ văn', 'Toán', 'Ngoại ngữ', 'Lịch sử', 'Địa lí', 'Tin học'],
+            THPT: ['Ngữ văn', 'Toán', 'Tiếng Anh', 'Lịch sử', 'Địa lí'],
+            'Ôn thi vào 10': ['Ngữ văn', 'Toán', 'Ngoại ngữ', 'Tiếng Anh', 'Lịch sử', 'Địa lí', 'Tin học'],
+            'Ôn thi THPT Quốc Gia': ['Ngữ văn', 'Toán', 'Tiếng Anh', 'Lịch sử', 'Địa lí']
+        };
+
+        function getSrvGradeLevelGroup(gradeVal) {
+            if (['Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9'].includes(gradeVal)) return 'THCS';
+            if (['Lớp 10', 'Lớp 11', 'Lớp 12'].includes(gradeVal)) return 'THPT';
+            if (gradeVal === 'Ôn thi vào 10') return 'Ôn thi vào 10';
+            if (gradeVal === 'Ôn thi THPT Quốc Gia') return 'Ôn thi THPT Quốc Gia';
+            return 'THCS';
+        }
+
+        function populateSrvVideoSubjectsForGrade(gradeVal, preferredSubject = '') {
+            const groupKey = getSrvGradeLevelGroup(gradeVal);
+            const subjects = SRV_SUBJECTS_BY_GRADE_GROUP[groupKey] || SRV_SUBJECTS_BY_GRADE_GROUP.THCS;
+            const subjSelect = document.getElementById('srv-video-subject-select');
+            if (!subjSelect) return;
+
+            subjSelect.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (preferredSubject && subjects.includes(preferredSubject)) {
+                subjSelect.value = preferredSubject;
+            } else {
+                subjSelect.value = subjects[0];
+            }
+        }
+
+        function updateSrvVideoCategoryPreviewAndUi() {
+            const gradeSelect = document.getElementById('srv-video-grade-select');
+            const subjSelect = document.getElementById('srv-video-subject-select');
+            const modeSelect = document.getElementById('srv-video-exam-mode-select');
+            const diffSelect = document.getElementById('srv-video-difficulty-select');
+            const diffWrap = document.getElementById('srv-video-difficulty-wrap');
+            const previewEl = document.getElementById('srv-video-category-preview');
+            const btnThptQg = document.getElementById('srv-vid-track-btn-thptqg');
+            const btnVao10 = document.getElementById('srv-vid-track-btn-vao10');
+
+            const grade = gradeSelect?.value || 'Lớp 6';
+            const levelGroup = getSrvGradeLevelGroup(grade);
+            const subject = subjSelect?.value || 'Toán';
+            const examMode = modeSelect?.value || 'Đề thi';
+            const difficulty = diffSelect?.value || 'Dễ';
+
+            const showDifficulty = (examMode === 'Đề thi');
+            if (diffWrap) diffWrap.classList.toggle('hidden', !showDifficulty);
+
+            const isThptQg = grade === 'Ôn thi THPT Quốc Gia';
+            const isVao10 = grade === 'Ôn thi vào 10';
+
+            if (btnThptQg) {
+                btnThptQg.className = isThptQg
+                    ? 'p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-left transition flex items-center justify-between gap-2 shadow-xs'
+                    : 'p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 text-left transition flex items-center justify-between gap-2';
+            }
+            if (btnVao10) {
+                btnVao10.className = isVao10
+                    ? 'p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center justify-between gap-2 shadow-xs'
+                    : 'p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between gap-2';
+            }
+
+            if (previewEl) {
+                const levelPart = (grade === levelGroup) ? grade : `${levelGroup} • ${grade}`;
+                const diffPart = showDifficulty ? ` • ${difficulty}` : '';
+                previewEl.textContent = `${levelPart} • ${subject} • ${examMode}${diffPart}`;
+            }
+        }
+
+        function handleSrvVideoCategoryHierarchyChange(changedStep) {
+            const gradeSelect = document.getElementById('srv-video-grade-select');
+            const subjSelect = document.getElementById('srv-video-subject-select');
+            const curGrade = gradeSelect?.value || 'Lớp 6';
+            const curSubj = subjSelect?.value || '';
+
+            if (changedStep === 'grade') {
+                populateSrvVideoSubjectsForGrade(curGrade, curSubj);
+            }
+            updateSrvVideoCategoryPreviewAndUi();
+        }
+
+        function selectSrvSpecialVideoTrack(trackName) {
+            const gradeSelect = document.getElementById('srv-video-grade-select');
+            if (!gradeSelect) return;
+            gradeSelect.value = trackName;
+            populateSrvVideoSubjectsForGrade(trackName);
+            updateSrvVideoCategoryPreviewAndUi();
+        }
+
+        function getSrvVideoCategoryPayload() {
+            const grade = document.getElementById('srv-video-grade-select')?.value || 'Lớp 6';
+            const levelGroup = getSrvGradeLevelGroup(grade);
+            const subject = document.getElementById('srv-video-subject-select')?.value || 'Toán';
+            const examMode = document.getElementById('srv-video-exam-mode-select')?.value || 'Đề thi';
+            const difficulty = examMode === 'Đề thi'
+                ? (document.getElementById('srv-video-difficulty-select')?.value || 'Dễ')
+                : '';
+
+            return {
+                levelGroup,
+                grade,
+                subject,
+                examMode,
+                difficulty
+            };
+        }
+
+        function formatSrvVideoCategoryBadgeText(vid) {
+            const grade = vid?.grade || '';
+            const levelGroup = vid?.levelGroup || '';
+            const subject = vid?.subject || '';
+            const examMode = vid?.examMode || '';
+            const difficulty = vid?.difficulty || '';
+
+            const parts = [];
+            if (levelGroup && grade && levelGroup !== grade) parts.push(`${levelGroup} - ${grade}`);
+            else if (grade || levelGroup) parts.push(grade || levelGroup);
+            if (subject) parts.push(subject);
+            if (examMode) parts.push(examMode);
+            if (examMode === 'Đề thi' && difficulty) parts.push(difficulty);
+            return parts.join(' • ');
+        }
+
+        function extractSrvYouTubeEmbedUrl(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/;
+            const m = raw.match(regExp);
+            return m && m[1] ? `https://www.youtube.com/embed/${m[1]}` : '';
+        }
+
+        function buildSrvVideoPlayerHtml(videoObj, isPreview = false) {
+            const url = String(videoObj?.videoUrl || '').trim();
+            const ytEmbed = extractSrvYouTubeEmbedUrl(url);
+
+            if (ytEmbed) {
+                return `<iframe src="${escapeHtml(ytEmbed)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            }
+            if (url) {
+                return `<video src="${escapeHtml(url)}" controls class="w-full h-full object-contain bg-black" ${isPreview ? 'preload="metadata"' : ''}></video>`;
+            }
+            return `<span>Chưa có link video.</span>`;
+        }
+
+        function handleSrvVideoUrlPreview() {
+            const url = (document.getElementById('srv-video-url-input')?.value || '').trim();
+            const previewBox = document.getElementById('srv-video-preview-container');
+            const clearBtn = document.getElementById('srv-clear-video-source-btn');
+            if (!previewBox) return;
+
+            if (url) {
+                previewBox.innerHTML = buildSrvVideoPlayerHtml({ videoUrl: url }, true);
+                if (clearBtn) clearBtn.classList.remove('hidden');
+                return;
+            }
+            previewBox.innerHTML = 'Dán link YouTube hoặc link video để xem trước tại đây.';
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        function clearSrvSelectedVideoSource() {
+            const urlInp = document.getElementById('srv-video-url-input');
+            if (urlInp) urlInp.value = '';
+            handleSrvVideoUrlPreview();
+        }
+
+        function clearSrvTeachingVideoDraft() {
+            clearSrvSelectedVideoSource();
+            const titleInp = document.getElementById('srv-video-title-input');
+            const descInp = document.getElementById('srv-video-desc-input');
+            if (titleInp) titleInp.value = '';
+            if (descInp) descInp.value = '';
+        }
+
+        async function saveAndPublishSrvTeachingVideo() {
+            const title = (document.getElementById('srv-video-title-input')?.value || '').trim();
+            const videoUrl = (document.getElementById('srv-video-url-input')?.value || '').trim();
+            const description = (document.getElementById('srv-video-desc-input')?.value || '').trim();
+            const categoryPayload = getSrvVideoCategoryPayload();
+
+            if (!title) {
+                showToast('Vui lòng nhập Tên bài giảng / Video!', 'warning');
+                document.getElementById('srv-video-title-input')?.focus();
+                return;
+            }
+            if (!videoUrl) {
+                showToast('Vui lòng dán link video (YouTube hoặc link video)!', 'warning');
+                document.getElementById('srv-video-url-input')?.focus();
+                return;
+            }
+
+            const videoId = 'vid_' + Date.now();
+            const videoObj = {
+                id: videoId,
+                title,
+                ...categoryPayload,
+                createdByServer: SERVER_CREDS.user,
+                videoUrl,
+                description,
+                createdAtTs: Date.now(),
+                createdAt: new Date().toLocaleString('vi-VN')
+            };
+
+            try {
+                await rtdb.ref(`videos/${videoId}`).set(videoObj);
+                clearSrvTeachingVideoDraft();
+                showToast('Đã lưu & xuất bản video dạy học lên Firebase thành công!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi khi lưu video dạy học lên Firebase!', 'error');
+            }
+        }
+
+        function renderSrvManagedVideosGrid() {
+            const grid = document.getElementById('srv-videos-grid');
+            const badge = document.getElementById('srv-badge-videos-count');
+            const videos = Object.values(videosMap || {})
+                .filter(Boolean)
+                .sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+
+            if (badge) badge.textContent = videos.length;
+            if (!grid) return;
+
+            if (videos.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 space-y-1.5 border-2 border-dashed border-slate-200 rounded-2xl"><p class="text-sm font-semibold text-slate-600">Chưa có video dạy học nào được xuất bản</p><p class="text-xs">Điền thông tin ở phía trên để thêm video đầu tiên.</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = videos.map(vid => {
+                const catText = formatSrvVideoCategoryBadgeText(vid);
+                return `
+                    <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+                        <div class="aspect-video bg-slate-900 relative overflow-hidden flex items-center justify-center border-b border-slate-100">
+                            ${buildSrvVideoPlayerHtml(vid, false)}
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                ${catText ? `<div class="mb-1.5 inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">${escapeHtml(catText)}</div>` : ''}
+                                <h4 class="font-bold text-slate-900 text-sm line-clamp-2">${escapeHtml(vid.title)}</h4>
+                                ${vid.description ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(vid.description)}</p>` : ''}
+                                <p class="text-[11px] text-slate-400 mt-1.5">${escapeHtml(vid.createdAt || '')}</p>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex justify-end">
+                                <button type="button" onclick="deleteSrvTeachingVideo('${escapeHtml(vid.id)}')" class="py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">Xóa video</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteSrvTeachingVideo(videoId) {
+            showCustomConfirm('Xóa video dạy học', 'Bạn có chắc chắn muốn xóa video này?', async () => {
+                try {
+                    await rtdb.ref(`videos/${videoId}`).remove();
+                    showToast('Đã xóa video dạy học.', 'info');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Lỗi khi xóa video!', 'error');
+                }
+            });
+        }
 
         function encodeAccountKey(username) {
             return encodeURIComponent(String(username || '').trim().toLowerCase()).replace(/\./g, '%2E');
@@ -844,6 +1261,12 @@
                 markSyncedNow();
             });
 
+            rtdb.ref('videos').on('value', (snap) => {
+                videosMap = snap.val() || {};
+                renderSrvManagedVideosGrid();
+                markSyncedNow();
+            });
+
             clearInterval(staleCheckTimer);
             staleCheckTimer = setInterval(() => {
                 if (!document.getElementById('server-app-shell').classList.contains('hidden')) {
@@ -899,6 +1322,7 @@
             resetGuestUploadForm();
             attachRealtimeListeners();
             renderAdminAccountsTable();
+            renderSrvManagedVideosGrid();
             renderGuestWarehouse();
         }
 
@@ -1074,6 +1498,7 @@
 
         function refreshServerDashboard() {
             renderAdminAccountsTable();
+            renderSrvManagedVideosGrid();
             renderGuestWarehouse();
             markSyncedNow();
         }
@@ -1364,7 +1789,6 @@
                             const ctx = canvas.getContext('2d');
                             await page.render({ canvasContext: ctx, viewport }).promise;
                             const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                            // Nối tiếp (push) vào cuối để giữ nguyên ảnh cũ và tăng dần thứ tự
                             gPages.push({ name: `${file.name} - Trang ${p}`, dataUrl });
                             newlyAddedCount++;
 
@@ -1389,7 +1813,6 @@
                         r.readAsDataURL(file);
                     });
                     if (dataUrl) {
-                        // Nối tiếp (push) vào cuối để giữ nguyên ảnh cũ và tăng dần thứ tự
                         gPages.push({ name: file.name, dataUrl });
                         newlyAddedCount++;
                         if (window.Tesseract) {
@@ -1405,7 +1828,6 @@
                 }
             }
 
-            // Reset input file để có thể chọn lại cùng một file nếu cần
             if (inputEl) inputEl.value = '';
 
             if (gPages.length > 0) {
@@ -1450,10 +1872,6 @@
             showToast(`Đã in ${detectedMcq.length} câu trắc nghiệm 4 đáp án vào Phiếu trả lời.`, 'success');
         }
 
-        /**
-         * Chỉ quét và trả về các câu trắc nghiệm 4 đáp án (chọn 1 đáp án đúng A/B/C/D).
-         * Các câu Đúng/Sai và Trả lời ngắn sẽ do AdminServer tự thêm.
-         */
         function parseQuestionsFromExamText(rawText) {
             const text = String(rawText || '').replace(/\r/g, '');
             if (!text.trim()) return [];
@@ -1480,7 +1898,6 @@
                 const nextStart = (i + 1 < matches.length) ? matches[i + 1].startIdx : text.length;
                 const block = text.slice(cur.contentStart, nextStart).trim();
 
-                // Bỏ qua nếu là dạng Đúng / Sai (có các ý a, b, c, d) hoặc Trả lời ngắn
                 const isTf = /(?:^|\n|\s)[abcd]\s*[).:-]/i.test(block) &&
                     ((block.match(/(?:^|\n|\s)[abcd]\s*[).:-]/gi) || []).length >= 2);
                 if (isTf) continue;
@@ -1488,7 +1905,6 @@
                 const isShort = /trả\s*lời\s*ngắn|điền\s*số/i.test(block);
                 if (isShort) continue;
 
-                // Chỉ nhận diện câu trắc nghiệm 4 đáp án (có A, B, C, D)
                 const hasA = /(?:^|\n|\s)A[\s).:-]/i.test(block);
                 const hasB = /(?:^|\n|\s)B[\s).:-]/i.test(block);
                 const hasC = /(?:^|\n|\s)C[\s).:-]/i.test(block);
@@ -2477,9 +2893,11 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            populateSrvVideoSubjectsForGrade('Lớp 6');
+            updateSrvVideoCategoryPreviewAndUi();
             lucide.createIcons();
             checkServerAuthOnLoad();
         });
     </script>
 </body>
-</html>update 
+</html>

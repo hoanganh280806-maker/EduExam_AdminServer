@@ -196,9 +196,11 @@
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mức độ</label>
                         <select id="modal-guest-difficulty" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
-                            <option value="Dễ">Dễ</option>
-                            <option value="Trung bình">Trung bình</option>
-                            <option value="Nâng cao">Nâng cao</option>
+                            <option value="Nhận biết">Nhận biết</option>
+                            <option value="Thông hiểu">Thông hiểu</option>
+                            <option value="Vận dụng">Vận dụng</option>
+                            <option value="Vận dụng cao">Vận dụng cao</option>
+                            <option value="Tổng hợp">Tổng hợp</option>
                         </select>
                     </div>
                 </div>
@@ -481,7 +483,7 @@
                     </div>
                 </div>
 
-                <!-- PHÂN LOẠI VIDEO THEO LỚP / MÔN / DẠNG / ĐỘ KHÓ & ÔN THI LỚN -->
+                <!-- PHÂN LOẠI VIDEO THEO LỚP / MÔN / DẠNG / MỨC ĐỘ & ÔN THI LỚN -->
                 <div class="p-4 rounded-2xl bg-indigo-50/45 border border-indigo-200/90 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -491,7 +493,7 @@
                             </h3>
                             <p class="text-xs text-slate-600 mt-0.5">Chọn phân loại rõ ràng để học sinh tìm đúng video theo lớp, môn, dạng bài hoặc mục ôn thi lớn.</p>
                         </div>
-                        <span id="srv-video-category-preview" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">THCS • Lớp 6 • Toán • Đề thi • Dễ</span>
+                        <span id="srv-video-category-preview" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">THCS • Lớp 6 • Toán • Đề thi • Nhận biết</span>
                     </div>
 
                     <!-- Mục lớn nổi bật bên cạnh phân loại lớp/môn -->
@@ -513,7 +515,7 @@
                         </button>
                     </div>
 
-                    <!-- Các bước chọn: Lớp -> Môn -> Đề thi / Luyện tập -> Dễ / Trung bình / Nâng cao -->
+                    <!-- Các bước chọn: Lớp -> Môn -> Đề thi / Luyện tập -> Mức độ -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
                             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">1. Chọn Cấp & Lớp</label>
@@ -550,11 +552,13 @@
                         </div>
 
                         <div id="srv-video-difficulty-wrap">
-                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">4. Cấp độ</label>
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">4. Mức độ</label>
                             <select id="srv-video-difficulty-select" onchange="handleSrvVideoCategoryHierarchyChange('difficulty')" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-indigo-900 focus:outline-none focus:border-indigo-500">
-                                <option value="Dễ">Dễ</option>
-                                <option value="Trung bình">Trung bình</option>
-                                <option value="Nâng cao">Nâng cao</option>
+                                <option value="Nhận biết">Nhận biết</option>
+                                <option value="Thông hiểu">Thông hiểu</option>
+                                <option value="Vận dụng">Vận dụng</option>
+                                <option value="Vận dụng cao">Vận dụng cao</option>
+                                <option value="Tổng hợp">Tổng hợp</option>
                             </select>
                         </div>
                     </div>
@@ -700,9 +704,11 @@
                         <div>
                             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">MỨC ĐỘ</label>
                             <select id="g-difficulty" class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
-                                <option value="Dễ">Dễ</option>
-                                <option value="Trung bình">Trung bình</option>
-                                <option value="Nâng cao">Nâng cao</option>
+                                <option value="Nhận biết">Nhận biết</option>
+                                <option value="Thông hiểu">Thông hiểu</option>
+                                <option value="Vận dụng">Vận dụng</option>
+                                <option value="Vận dụng cao">Vận dụng cao</option>
+                                <option value="Tổng hợp">Tổng hợp</option>
                             </select>
                         </div>
                     </div>
@@ -878,9 +884,11 @@
                         </select>
                         <select id="g-filter-difficulty" onchange="renderGuestWarehouse()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
                             <option value="">Tất cả Mức độ</option>
-                            <option value="Dễ">Dễ</option>
-                            <option value="Trung bình">Trung bình</option>
-                            <option value="Nâng cao">Nâng cao</option>
+                            <option value="Nhận biết">Nhận biết</option>
+                            <option value="Thông hiểu">Thông hiểu</option>
+                            <option value="Vận dụng">Vận dụng</option>
+                            <option value="Vận dụng cao">Vận dụng cao</option>
+                            <option value="Tổng hợp">Tổng hợp</option>
                         </select>
                     </div>
 
@@ -982,7 +990,7 @@
             const levelGroup = getSrvGradeLevelGroup(grade);
             const subject = subjSelect?.value || 'Toán';
             const examMode = modeSelect?.value || 'Đề thi';
-            const difficulty = diffSelect?.value || 'Dễ';
+            const difficulty = diffSelect?.value || 'Nhận biết';
 
             const showDifficulty = (examMode === 'Đề thi');
             if (diffWrap) diffWrap.classList.toggle('hidden', !showDifficulty);
@@ -1034,7 +1042,7 @@
             const subject = document.getElementById('srv-video-subject-select')?.value || 'Toán';
             const examMode = document.getElementById('srv-video-exam-mode-select')?.value || 'Đề thi';
             const difficulty = examMode === 'Đề thi'
-                ? (document.getElementById('srv-video-difficulty-select')?.value || 'Dễ')
+                ? (document.getElementById('srv-video-difficulty-select')?.value || 'Nhận biết')
                 : '';
 
             return {
@@ -1685,7 +1693,7 @@
             if (document.getElementById('g-level')) document.getElementById('g-level').value = 'THPT 10–12';
             if (document.getElementById('g-subject')) document.getElementById('g-subject').value = 'Toán';
             if (document.getElementById('g-mode')) document.getElementById('g-mode').value = 'Đề thi';
-            if (document.getElementById('g-difficulty')) document.getElementById('g-difficulty').value = 'Trung bình';
+            if (document.getElementById('g-difficulty')) document.getElementById('g-difficulty').value = 'Nhận biết';
             document.getElementById('g-schedule-mode').value = 'always';
             document.getElementById('g-window-mins').value = '60';
             document.getElementById('g-open-at').value = '';
@@ -2224,7 +2232,7 @@
             const level = document.getElementById('g-level')?.value || 'THPT 10–12';
             const subject = document.getElementById('g-subject')?.value || 'Toán';
             const mode = document.getElementById('g-mode')?.value || 'Đề thi';
-            const difficulty = document.getElementById('g-difficulty')?.value || 'Trung bình';
+            const difficulty = document.getElementById('g-difficulty')?.value || 'Nhận biết';
             const scheduleMode = document.getElementById('g-schedule-mode').value || 'always';
             const windowDurationMinutes = Math.max(1, parseInt(document.getElementById('g-window-mins').value, 10) || 60);
             const openRaw = document.getElementById('g-open-at').value;
@@ -2311,7 +2319,7 @@
                 if (fLevel && (ex.level || 'THPT 10–12') !== fLevel) return false;
                 if (fSubject && (ex.subject || 'Toán') !== fSubject) return false;
                 if (fMode && (ex.mode || 'Đề thi') !== fMode) return false;
-                if (fDiff && (ex.difficulty || 'Trung bình') !== fDiff) return false;
+                if (fDiff && (ex.difficulty || 'Nhận biết') !== fDiff) return false;
                 return true;
             });
 
@@ -2353,7 +2361,7 @@
                                     <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(ex.level || 'THPT 10–12')}</span>
                                     <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtml(ex.subject || 'Toán')}</span>
                                     <span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 text-[10px] font-bold">${escapeHtml(ex.mode || 'Đề thi')}</span>
-                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold">${escapeHtml(ex.difficulty || 'Trung bình')}</span>
+                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold">${escapeHtml(ex.difficulty || 'Nhận biết')}</span>
                                 </div>
                                 <div class="text-xs text-slate-500 mt-1.5">
                                     ${qCount} câu • ${ex.durationMinutes || 45} phút • ${escapeHtml(ex.createdAt || '')}
@@ -2531,7 +2539,7 @@
             if (document.getElementById('modal-guest-level')) document.getElementById('modal-guest-level').value = ex.level || 'THPT 10–12';
             if (document.getElementById('modal-guest-subject')) document.getElementById('modal-guest-subject').value = ex.subject || 'Toán';
             if (document.getElementById('modal-guest-mode')) document.getElementById('modal-guest-mode').value = ex.mode || 'Đề thi';
-            if (document.getElementById('modal-guest-difficulty')) document.getElementById('modal-guest-difficulty').value = ex.difficulty || 'Trung bình';
+            if (document.getElementById('modal-guest-difficulty')) document.getElementById('modal-guest-difficulty').value = ex.difficulty || 'Nhận biết';
             document.getElementById('modal-guest-allow-do').checked = (ex.allowGuestDo !== undefined) ? Boolean(ex.allowGuestDo) : true;
             document.getElementById('modal-guest-is-locked').checked = Boolean(ex.isLocked);
             document.getElementById('modal-docx-filename').textContent = 'Chưa chọn file Word mới.';
@@ -2817,7 +2825,7 @@
             const level = document.getElementById('modal-guest-level')?.value || ex.level || 'THPT 10–12';
             const subject = document.getElementById('modal-guest-subject')?.value || ex.subject || 'Toán';
             const mode = document.getElementById('modal-guest-mode')?.value || ex.mode || 'Đề thi';
-            const difficulty = document.getElementById('modal-guest-difficulty')?.value || ex.difficulty || 'Trung bình';
+            const difficulty = document.getElementById('modal-guest-difficulty')?.value || ex.difficulty || 'Nhận biết';
             const allowGuestDo = Boolean(document.getElementById('modal-guest-allow-do').checked);
             const isLocked = Boolean(document.getElementById('modal-guest-is-locked').checked);
             const normalizedQuestions = modalQuestions.map((q, idx) => ({ ...q, number: idx + 1 }));

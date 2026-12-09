@@ -262,7 +262,7 @@
                 <!-- Danh sách câu hỏi & đáp án của đề -->
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-800">Danh sách câu hỏi & đáp án (<span id="modal-q-count">0</span> câu)</span>
+                        <span class="text-xs font-bold text-slate-800">Danh sách câu hỏi & đáp án (<span id="modal-q-count">0</span> câu • Tự sắp xếp tăng dần)</span>
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <button type="button" onclick="addModalQuestion('mcq')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-indigo-700 text-xs font-bold">+ 4 Đáp án</button>
                             <button type="button" onclick="addModalQuestion('tf')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-purple-700 text-xs font-bold">+ Đúng/Sai</button>
@@ -873,7 +873,7 @@
                         <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                                 <div>
-                                    <div class="text-sm font-bold text-slate-900">Phiếu trả lời (<span id="g-q-total-badge">0</span> câu)</div>
+                                    <div class="text-sm font-bold text-slate-900">Phiếu trả lời (<span id="g-q-total-badge">0</span> câu • Tự sắp xếp tăng dần)</div>
                                     <div id="g-point-summary" class="text-[11px] text-slate-500">Tự chia đều thang điểm 10</div>
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -2124,8 +2124,63 @@
             return { number, type: 'mcq', correctAnswer: 'A' };
         }
 
+        // Tìm số nguyên dương nhỏ nhất chưa có trong danh sách câu hỏi (VD: có Câu 6 -> gợi ý Câu 1)
+        function getSmallestMissingNumber(arr, excludeIdx = -1) {
+            const used = new Set();
+            (arr || []).forEach((q, idx) => {
+                if (idx === excludeIdx) return;
+                const n = parseInt(q?.number, 10);
+                if (Number.isInteger(n) && n >= 1) {
+                    used.add(n);
+                }
+            });
+            let candidate = 1;
+            while (used.has(candidate)) {
+                candidate++;
+            }
+            return candidate;
+        }
+
+        // Sắp xếp danh sách câu hỏi theo number tăng dần (1, 2, 3, 4, 5, 6...)
+        function sortQuestionsByNumberAsc(arr) {
+            arr.forEach((q, idx) => {
+                const n = parseInt(q?.number, 10);
+                q.number = (Number.isInteger(n) && n >= 1) ? n : (idx + 1);
+                q.__order = idx;
+            });
+            arr.sort((a, b) => (a.number - b.number) || (a.__order - b.__order));
+            arr.forEach(q => { delete q.__order; });
+        }
+
+        // Cập nhật số câu cho phần tử tại index và tự đẩy nếu trùng số câu đã có, sau đó sắp xếp tăng dần
+        function assignQuestionNumberWithConflictHandling(arr, idx, rawNewNumber, onRender) {
+            if (!Array.isArray(arr) || !arr[idx]) return;
+            let targetNum = parseInt(rawNewNumber, 10);
+            if (!Number.isInteger(targetNum) || targetNum < 1) {
+                targetNum = getSmallestMissingNumber(arr, idx);
+            }
+
+            const hasDuplicate = arr.some((item, i) => i !== idx && parseInt(item?.number, 10) === targetNum);
+            arr[idx].number = targetNum;
+
+            if (hasDuplicate) {
+                // Tự đẩy các câu có số >= targetNum (trừ chính câu đang sửa) tăng thêm 1 để tránh đè/trùng số câu
+                arr.forEach((item, i) => {
+                    if (i === idx) return;
+                    const curN = parseInt(item?.number, 10) || (i + 1);
+                    if (curN >= targetNum) {
+                        item.number = curN + 1;
+                    }
+                });
+                showToast(`Số câu ${targetNum} đã tồn tại — đã tự đẩy các câu sau lên và sắp xếp tăng dần để tránh nhầm lẫn!`, 'warning');
+            }
+
+            sortQuestionsByNumberAsc(arr);
+            if (typeof onRender === 'function') onRender();
+        }
+
         function reindexList(arr) {
-            arr.forEach((q, idx) => { q.number = idx + 1; });
+            sortQuestionsByNumberAsc(arr);
         }
 
         function resetGuestUploadForm() {
@@ -2455,20 +2510,26 @@
         }
 
         function addGuestQuestion(type = 'mcq') {
-            gQuestions.push(makeQuestion(gQuestions.length + 1, type));
-            reindexList(gQuestions);
+            const suggestedNum = getSmallestMissingNumber(gQuestions);
+            gQuestions.push(makeQuestion(suggestedNum, type));
+            sortQuestionsByNumberAsc(gQuestions);
             renderGuestAnswerSheet();
         }
 
+        function updateGuestQuestionNumber(qIdx, newVal) {
+            assignQuestionNumberWithConflictHandling(gQuestions, qIdx, newVal, renderGuestAnswerSheet);
+        }
+
         function changeGuestQuestionType(qIdx, newType) {
-            gQuestions[qIdx] = makeQuestion(qIdx + 1, newType);
-            reindexList(gQuestions);
+            const curNum = gQuestions[qIdx]?.number || getSmallestMissingNumber(gQuestions, qIdx);
+            gQuestions[qIdx] = makeQuestion(curNum, newType);
+            sortQuestionsByNumberAsc(gQuestions);
             renderGuestAnswerSheet();
         }
 
         function removeGuestQuestion(qIdx) {
             gQuestions.splice(qIdx, 1);
-            reindexList(gQuestions);
+            sortQuestionsByNumberAsc(gQuestions);
             renderGuestAnswerSheet();
         }
 
@@ -2493,6 +2554,7 @@
         function renderGuestAnswerSheet() {
             const wrap = document.getElementById('g-answer-sheet');
             if (!wrap) return;
+            sortQuestionsByNumberAsc(gQuestions);
             refreshGuestSheetHeader();
 
             if (!gQuestions.length) {
@@ -2501,7 +2563,13 @@
             }
 
             wrap.innerHTML = gQuestions.map((q, qIdx) => {
-                const num = qIdx + 1;
+                const num = q.number || (qIdx + 1);
+                const numInput = `
+                    <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5" title="Nhập/chọn số câu (tự sắp xếp tăng dần)">
+                        <span class="text-[11px] font-bold text-slate-500">Câu</span>
+                        <input type="number" min="1" max="999" value="${num}" onchange="updateGuestQuestionNumber(${qIdx}, this.value)" class="w-12 bg-transparent text-xs font-extrabold text-indigo-700 focus:outline-none text-center font-mono">
+                    </div>
+                `;
                 const typeSel = `
                     <select onchange="changeGuestQuestionType(${qIdx}, this.value)" class="bg-slate-100 border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-700">
                         <option value="mcq" ${q.type === 'mcq' ? 'selected' : ''}>Trắc nghiệm 4 ĐA</option>
@@ -2515,7 +2583,7 @@
                         <div class="p-3 rounded-xl border border-purple-200 bg-purple-50/20 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-slate-900">Câu ${num}</span>
+                                    ${numInput}
                                     ${typeSel}
                                 </div>
                                 <button type="button" onclick="removeGuestQuestion(${qIdx})" class="text-xs text-rose-500 hover:text-rose-700 font-bold">×</button>
@@ -2540,7 +2608,7 @@
                     return `
                         <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/20 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-slate-900">Câu ${num}</span>
+                                ${numInput}
                                 ${typeSel}
                             </div>
                             <div class="flex items-center gap-2">
@@ -2554,7 +2622,7 @@
                 return `
                     <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-slate-900">Câu ${num}</span>
+                            ${numInput}
                             ${typeSel}
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -2580,7 +2648,8 @@
         }
 
         function exportAnswerDocFile(title, durationMinutes, questions) {
-            const list = Array.isArray(questions) ? questions : [];
+            const list = Array.isArray(questions) ? [...questions] : [];
+            sortQuestionsByNumberAsc(list);
             const rowsHtml = list.map((q, idx) => {
                 const num = q?.number ?? (idx + 1);
                 if (q?.type === 'tf' && Array.isArray(q.statements)) {
@@ -2692,7 +2761,8 @@
 
             const examId = 'gexam_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             const nowTs = Date.now();
-            const normalizedQuestions = gQuestions.map((q, idx) => ({ ...q, number: idx + 1 }));
+            const normalizedQuestions = [...gQuestions];
+            sortQuestionsByNumberAsc(normalizedQuestions);
 
             const payload = {
                 id: examId,
@@ -3027,8 +3097,9 @@
 
             modalPages = Array.isArray(ex.pages) ? ex.pages.map(p => ({ ...p })) : [];
             modalQuestions = Array.isArray(ex.questions)
-                ? JSON.parse(JSON.stringify(ex.questions)).map((q, idx) => ({ ...q, number: idx + 1 }))
+                ? JSON.parse(JSON.stringify(ex.questions)).map((q, idx) => ({ ...q, number: parseInt(q?.number, 10) || (idx + 1) }))
                 : [];
+            sortQuestionsByNumberAsc(modalQuestions);
 
             renderModalPagesThumbs();
             renderModalQuestions();
@@ -3176,26 +3247,32 @@
             }
 
             modalQuestions = next;
-            reindexList(modalQuestions);
+            sortQuestionsByNumberAsc(modalQuestions);
             renderModalQuestions();
             showToast(`Đã cập nhật ${map.size} câu đáp án từ file/văn bản!`, 'success');
         }
 
         function addModalQuestion(type = 'mcq') {
-            modalQuestions.push(makeQuestion(modalQuestions.length + 1, type));
-            reindexList(modalQuestions);
+            const suggestedNum = getSmallestMissingNumber(modalQuestions);
+            modalQuestions.push(makeQuestion(suggestedNum, type));
+            sortQuestionsByNumberAsc(modalQuestions);
             renderModalQuestions();
         }
 
+        function updateModalQuestionNumber(qIdx, newVal) {
+            assignQuestionNumberWithConflictHandling(modalQuestions, qIdx, newVal, renderModalQuestions);
+        }
+
         function changeModalQuestionType(qIdx, newType) {
-            modalQuestions[qIdx] = makeQuestion(qIdx + 1, newType);
-            reindexList(modalQuestions);
+            const curNum = modalQuestions[qIdx]?.number || getSmallestMissingNumber(modalQuestions, qIdx);
+            modalQuestions[qIdx] = makeQuestion(curNum, newType);
+            sortQuestionsByNumberAsc(modalQuestions);
             renderModalQuestions();
         }
 
         function removeModalQuestion(qIdx) {
             modalQuestions.splice(qIdx, 1);
-            reindexList(modalQuestions);
+            sortQuestionsByNumberAsc(modalQuestions);
             renderModalQuestions();
         }
 
@@ -3220,11 +3297,18 @@
         function renderModalQuestions() {
             const badge = document.getElementById('modal-q-count');
             const wrap = document.getElementById('modal-questions-list');
+            sortQuestionsByNumberAsc(modalQuestions);
             if (badge) badge.textContent = modalQuestions.length;
             if (!wrap) return;
 
             wrap.innerHTML = modalQuestions.map((q, qIdx) => {
-                const num = qIdx + 1;
+                const num = q.number || (qIdx + 1);
+                const numInput = `
+                    <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5" title="Nhập/chọn số câu (tự sắp xếp tăng dần)">
+                        <span class="text-[11px] font-bold text-slate-500">Câu</span>
+                        <input type="number" min="1" max="999" value="${num}" onchange="updateModalQuestionNumber(${qIdx}, this.value)" class="w-12 bg-transparent text-xs font-extrabold text-indigo-700 focus:outline-none text-center font-mono">
+                    </div>
+                `;
                 const sel = `
                     <select onchange="changeModalQuestionType(${qIdx}, this.value)" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700">
                         <option value="mcq" ${q.type === 'mcq' ? 'selected' : ''}>4 Đáp án (A/B/C/D)</option>
@@ -3238,7 +3322,7 @@
                         <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-slate-900">Câu ${num}</span>
+                                    ${numInput}
                                     ${sel}
                                 </div>
                                 <button type="button" onclick="removeModalQuestion(${qIdx})" class="text-xs text-rose-500 hover:text-rose-700 font-bold">×</button>
@@ -3263,7 +3347,7 @@
                     return `
                         <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-slate-900">Câu ${num}</span>
+                                ${numInput}
                                 ${sel}
                             </div>
                             <div class="flex items-center gap-2">
@@ -3277,7 +3361,7 @@
                 return `
                     <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-slate-900">Câu ${num}</span>
+                            ${numInput}
                             ${sel}
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -3311,7 +3395,8 @@
                 : '';
             const allowGuestDo = Boolean(document.getElementById('modal-guest-allow-do').checked);
             const isLocked = Boolean(document.getElementById('modal-guest-is-locked').checked);
-            const normalizedQuestions = modalQuestions.map((q, idx) => ({ ...q, number: idx + 1 }));
+            const normalizedQuestions = [...modalQuestions];
+            sortQuestionsByNumberAsc(normalizedQuestions);
 
             try {
                 await rtdb.ref(`guestExams/${examId}`).update({

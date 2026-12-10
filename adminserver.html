@@ -1024,6 +1024,17 @@
         let modalQuestions = [];
 
         // =========================================================================
+        // ĐỊNH DẠNG NGÀY THÁNG NĂM GIỜ PHÚT GIÂY CHI TIẾT
+        // =========================================================================
+        function formatDateTimeDetail(ts) {
+            if (!ts && ts !== 0) return 'Chưa hoạt động';
+            const d = new Date(Number(ts));
+            if (Number.isNaN(d.getTime())) return 'Chưa hoạt động';
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        // =========================================================================
         // CẤU TRÚC PHÂN LOẠI CHUNG (THEO TÀI LIỆU PHÂN LOẠI ĐỀ)
         // =========================================================================
         const HSA_OPT_CHOICES = ['Tiếng Anh', 'Khoa học'];
@@ -1660,14 +1671,15 @@
                 if (!document.getElementById('server-app-shell').classList.contains('hidden')) {
                     renderAdminAccountsTable();
                     renderGuestWarehouse();
+                    markSyncedNow();
                 }
-            }, 2000);
+            }, 1000);
         }
 
         function markSyncedNow() {
             const label = document.getElementById('server-last-sync-label');
             if (label) {
-                label.textContent = `Đồng bộ realtime lúc: ${new Date().toLocaleTimeString('vi-VN')} (Qua Firebase Realtime Database)`;
+                label.textContent = `Đồng bộ realtime lúc: ${formatDateTimeDetail(Date.now())} • Cập nhật mỗi 1s (Qua Firebase Realtime Database)`;
             }
         }
 
@@ -1952,7 +1964,7 @@
                             const key = encodeAccountKey(acc.user);
                             const hb = heartbeatsMap[key] || heartbeatsMap[String(acc.user).toLowerCase()];
                             const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 12000);
-                            const lastSeenStr = hb?.lastSeen ? new Date(hb.lastSeen).toLocaleTimeString('vi-VN') : 'Chưa hoạt động';
+                            const lastSeenDetail = hb?.lastSeen ? formatDateTimeDetail(hb.lastSeen) : 'Chưa hoạt động';
                             const pidUpper = String(acc.privateId || '').toUpperCase();
                             const examCount = examsList.filter(e => String(e?.adminPrivateId || '').toUpperCase() === pidUpper).length;
                             const stuCount = studentsList.filter(s => String(s?.adminPrivateId || '').toUpperCase() === pidUpper).length;
@@ -1979,11 +1991,13 @@
                                             ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
                                                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Đang Online
                                                </div>
-                                               <div class="text-[11px] text-slate-500 mt-1">Tab: ${escapeHtml(hb.activeTab || 'upload')} • ${lastSeenStr}</div>`
+                                               <div class="text-[11px] text-slate-500 mt-1">Tab: ${escapeHtml(hb.activeTab || 'upload')}</div>
+                                               <div class="text-[11px] font-mono text-slate-600 mt-0.5">${escapeHtml(lastSeenDetail)}</div>`
                                             : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">
                                                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Offline
                                                </div>
-                                               <div class="text-[11px] text-slate-400 mt-1">Lần cuối: ${lastSeenStr}</div>`}
+                                               <div class="text-[11px] text-slate-400 mt-1">Lần cuối:</div>
+                                               <div class="text-[11px] font-mono text-slate-500 mt-0.5">${escapeHtml(lastSeenDetail)}</div>`}
                                     </td>
                                     <td class="py-3 px-3 text-slate-700">
                                         <div><strong>${examCount}</strong> đề thi</div>

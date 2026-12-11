@@ -999,6 +999,7 @@
 
         const SERVER_SESSION_KEY = 'eduexam_server_auth_v1';
         const SERVER_CREDS = { user: 'superadmin', pass: 'server123' };
+        const ADMIN_HEARTBEAT_STALE_MS = 15000;
 
         let adminsMap = {};
         let heartbeatsMap = {};
@@ -1009,6 +1010,7 @@
         let videosMap = {};
         let realtimeListenersAttached = false;
         let staleCheckTimer = null;
+        let serverTimeOffsetMs = 0;
 
         // State Kho video dạy học: 'publish' hoặc 'warehouse', và lựa chọn chủ thể ('server' hoặc key/user của admin)
         let srvVideoActiveTab = 'warehouse';
@@ -1022,6 +1024,40 @@
         // State modal sửa đề & đáp án khách
         let modalPages = [];
         let modalQuestions = [];
+
+        function getEstimatedServerNow() {
+            return Date.now() + serverTimeOffsetMs;
+        }
+
+        function resolveAdminHeartbeatEntry(acc) {
+            const rawUser = String(acc?.user || '').trim();
+            const lowerUser = rawUser.toLowerCase();
+            const encodedKey = encodeAccountKey(rawUser);
+            const candidates = [
+                heartbeatsMap?.[encodedKey],
+                heartbeatsMap?.[lowerUser],
+                heartbeatsMap?.[rawUser]
+            ].filter(Boolean);
+
+            if (candidates.length === 0) {
+                candidates.push(...Object.values(heartbeatsMap || {}).filter(h =>
+                    h && String(h.user || '').trim().toLowerCase() === lowerUser
+                ));
+            }
+
+            if (candidates.length === 0) return null;
+            candidates.sort((a, b) => (Number(b?.lastSeen) || 0) - (Number(a?.lastSeen) || 0));
+            return candidates[0];
+        }
+
+        function isAdminCurrentlyOnline(acc, hb, nowTs = getEstimatedServerNow()) {
+            if (!acc || acc.disabled || !hb || hb.status !== 'online') return false;
+            const lastSeen = Number(hb.lastSeen) || 0;
+            if (!lastSeen) return false;
+            const diff = nowTs - lastSeen;
+            // Cho phép sai số nhỏ nếu đồng hồ 2 máy lệch nhau khi heartbeat cập nhật mỗi 3s
+            return diff <= ADMIN_HEARTBEAT_STALE_MS && diff >= -10000;
+        }
 
         // =========================================================================
         // ĐỊNH DẠNG NGÀY THÁNG NĂM GIỜ PHÚT GIÂY CHI TIẾT
@@ -1619,6 +1655,11 @@
             if (realtimeListenersAttached) return;
             realtimeListenersAttached = true;
 
+            rtdb.ref('.info/serverTimeOffset').on('value', (snap) => {
+                serverTimeOffsetMs = Number(snap.val()) || 0;
+                renderAdminAccountsTable();
+            });
+
             rtdb.ref('.info/connected').on('value', (snap) => {
                 updateConnectionBadge(Boolean(snap.val()));
             });
@@ -1679,7 +1720,7 @@
         function markSyncedNow() {
             const label = document.getElementById('server-last-sync-label');
             if (label) {
-                label.textContent = `Đồng bộ realtime lúc: ${formatDateTimeDetail(Date.now())} • Cập nhật mỗi 1s (Qua Firebase Realtime Database)`;
+                label.textContent = `Đồng bộ realtime lúc: ${formatDateTimeDetail(getEstimatedServerNow())} • Cập nhật mỗi 1s (Qua Firebase Realtime Database)`;
             }
         }
 
@@ -1728,6 +1769,7 @@
         }
 
         function checkServerAuthOnLoad() {
+            attachRealtimeListeners();
             try {
                 const raw = localStorage.getItem(SERVER_SESSION_KEY);
                 if (raw && JSON.parse(raw)?.user) {
@@ -1858,7 +1900,7 @@
                 if (nextDisabled) {
                     await rtdb.ref(`adminHeartbeats/${key}`).update({
                         status: 'offline',
-                        lastSeen: Date.now()
+                        lastSeen: firebase.database.ServerValue.TIMESTAMP
                     });
                 }
                 showToast(
@@ -1909,7 +1951,7 @@
             const studentsList = Object.values(studentsMap || {});
             const examsList = Object.values(examsMap || {});
             const submissionsList = Object.values(submissionsMap || {});
-            const now = Date.now();
+            const now = getEstimatedServerNow();
             const q = (document.getElementById('srv-search-input')?.value || '').trim().toLowerCase();
 
             let onlineCount = 0;
@@ -1917,9 +1959,8 @@
             let disabledCount = 0;
 
             all.forEach(acc => {
-                const key = encodeAccountKey(acc.user);
-                const hb = heartbeatsMap[key] || heartbeatsMap[String(acc.user).toLowerCase()];
-                const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 12000);
+                const hb = resolveAdminHeartbeatEntry(acc);
+                const isOnline = isAdminCurrentlyOnline(acc, hb, now);
                 if (isOnline) onlineCount++;
                 if (acc.disabled) disabledCount++;
                 else activeCount++;
@@ -1961,9 +2002,8 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         ${filtered.map(acc => {
-                            const key = encodeAccountKey(acc.user);
-                            const hb = heartbeatsMap[key] || heartbeatsMap[String(acc.user).toLowerCase()];
-                            const isOnline = !acc.disabled && hb && hb.status === 'online' && (now - (hb.lastSeen || 0) <= 12000);
+                            const hb = resolveAdminHeartbeatEntry(acc);
+                            const isOnline = isAdminCurrentlyOnline(acc, hb, now);
                             const lastSeenDetail = hb?.lastSeen ? formatDateTimeDetail(hb.lastSeen) : 'Chưa hoạt động';
                             const pidUpper = String(acc.privateId || '').toUpperCase();
                             const examCount = examsList.filter(e => String(e?.adminPrivateId || '').toUpperCase() === pidUpper).length;
@@ -2138,7 +2178,6 @@
             return { number, type: 'mcq', correctAnswer: 'A' };
         }
 
-        // Tìm số nguyên dương nhỏ nhất chưa có trong danh sách câu hỏi (VD: có Câu 6 -> gợi ý Câu 1)
         function getSmallestMissingNumber(arr, excludeIdx = -1) {
             const used = new Set();
             (arr || []).forEach((q, idx) => {
@@ -2155,7 +2194,6 @@
             return candidate;
         }
 
-        // Sắp xếp danh sách câu hỏi theo number tăng dần (1, 2, 3, 4, 5, 6...)
         function sortQuestionsByNumberAsc(arr) {
             arr.forEach((q, idx) => {
                 const n = parseInt(q?.number, 10);
@@ -2166,7 +2204,6 @@
             arr.forEach(q => { delete q.__order; });
         }
 
-        // Cập nhật số câu cho phần tử tại index và tự đẩy nếu trùng số câu đã có, sau đó sắp xếp tăng dần
         function assignQuestionNumberWithConflictHandling(arr, idx, rawNewNumber, onRender) {
             if (!Array.isArray(arr) || !arr[idx]) return;
             let targetNum = parseInt(rawNewNumber, 10);
@@ -2178,7 +2215,6 @@
             arr[idx].number = targetNum;
 
             if (hasDuplicate) {
-                // Tự đẩy các câu có số >= targetNum (trừ chính câu đang sửa) tăng thêm 1 để tránh đè/trùng số câu
                 arr.forEach((item, i) => {
                     if (i === idx) return;
                     const curN = parseInt(item?.number, 10) || (i + 1);
@@ -2223,7 +2259,6 @@
             renderGuestAnswerSheet();
         }
 
-        // Xóa sạch toàn bộ trang đề / dữ liệu quét tạm đã tải lên (giữ nguyên các thiết lập đề)
         function clearUploadedGuestExam() {
             const hasPages = gPages.length > 0;
             const hasText = Boolean((document.getElementById('g-scanned-text')?.value || '').trim());
@@ -2250,7 +2285,6 @@
             );
         }
 
-        // Xóa từng ảnh/trang đang xem và tự động cập nhật lại thứ tự trang
         function deleteCurrentGuestPage() {
             if (!gPages.length || gPageIdx < 0 || gPageIdx >= gPages.length) return;
             const removedPageNum = gPageIdx + 1;
